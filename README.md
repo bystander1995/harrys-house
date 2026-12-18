@@ -24,8 +24,8 @@ free on GitHub Pages.
 | `index.html`, `hub.css`, `hub.js` | The hub shell |
 | `apps.json` | **The app list.** Add an app here. |
 | `house.css` | Shared colours and styles any app can use (see below) |
-| `apps/lists/` | The Lists app (project ideas + toolkit), kept inside this repo for now |
-| `apps/lists/ideas.json`, `apps/lists/toolkit.json` | The list data. Edit freely. |
+| `apps/vault/` | The Vault app (project ideas, toolkit and hub upgrades), kept inside this repo for now. It used to be called Lists |
+| `apps/vault/ideas.json`, `apps/vault/toolkit.json`, `apps/vault/upgrades.json` | The Vault's data. Edit freely. |
 | `apps/inbox/` | The Inbox: every new idea lands here, unsorted. `store.js` saves them, and the hub's big **Add idea** button uses it too |
 | `apps/todo/` | The To-do app. `store.js` saves tasks; `starter.json` holds tasks added on first open |
 | `scripts/check-embeds.js` | Checks that each app allows being shown inside the hub |
@@ -57,7 +57,7 @@ without making anything better. If it ever grows a lot, moving to Vite is easy.
    ```
 
    `id` is the address (`#/recipes`): lowercase letters, numbers and dashes only.
-   `url` must start with `https://`, or be a folder inside this repo like `apps/lists/`.
+   `url` must start with `https://`, or be a folder inside this repo like `apps/vault/`.
    Remember the comma between entries.
 3. Click **Commit changes**. In about a minute it's in the menu and on the home page.
 
@@ -90,15 +90,15 @@ and the ready-made classes `hh-card`, `hh-btn`, `hh-input`, `hh-pill` and `hh-st
 | `--hh-muted` | `#5A6478` | Secondary text |
 | `--hh-line` | `#E3DFD6` | Borders |
 
-## Editing the lists
+## Editing the Vault
 
-`apps/lists/ideas.json` and `apps/lists/toolkit.json` hold the data, one `{ … }`
+`apps/vault/ideas.json`, `apps/vault/toolkit.json` and `apps/vault/upgrades.json` hold the data, one `{ … }`
 per row. Edit them on GitHub like `apps.json`. To change an idea's status, change
 its `"status"` to `Not started`, `Exploring`, `In progress`, `Done` or `Dropped`.
 
 ## The to-do list
 
-Add tasks in **To-do**, or tap **+ To-do** on any idea or tool in **Lists** to send
+Add tasks in **To-do**, or tap **+ To-do** on any idea, tool or upgrade in the **Vault** to send
 it over (it remembers where it came from). Tick tasks off, edit them with ✎ and
 reorder them with the arrows.
 

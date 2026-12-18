@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Lists · Harry's House</title>
+  <title>Vault · Harry's House</title>
   <link rel="stylesheet" href="../../house.css">
-  <link rel="stylesheet" href="lists.css">
+  <link rel="stylesheet" href="vault.css">
 </head>
 <body>
   <header class="head">
@@ -13,6 +13,7 @@
       <div class="tabs" role="tablist" aria-label="Which list">
         <button type="button" role="tab" id="tab-ideas" data-list="ideas" aria-selected="true">Project ideas</button>
         <button type="button" role="tab" id="tab-toolkit" data-list="toolkit" aria-selected="false">Toolkit</button>
+        <button type="button" role="tab" id="tab-upgrades" data-list="upgrades" aria-selected="false">Hub upgrades</button>
       </div>
       <input class="hh-input" id="q" type="search" placeholder="Search…" aria-label="Search this list" autocomplete="off">
       <div class="filters" id="filters"></div>
@@ -22,6 +23,6 @@
   <main class="wrap" id="list"></main>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
   <script src="../todo/store.js"></script>
-  <script src="lists.js"></script>
+  <script src="vault.js"></script>
 </body>
 </html>

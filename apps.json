@@ -21,16 +21,16 @@
       "name": "To-do",
       "icon": "✅",
       "url": "apps/todo/",
-      "description": "My to-do list. Send ideas and tools here from Lists with one tap.",
+      "description": "My to-do list. Send ideas, tools and upgrades here from the Vault with one tap.",
       "repo": "https://github.com/bystander1995/harrys-house/tree/main/apps/todo"
     },
     {
-      "id": "lists",
-      "name": "Lists",
-      "icon": "🗂️",
-      "url": "apps/lists/",
-      "description": "My project ideas and the toolkit of tools to build them with. Search and filter.",
-      "repo": "https://github.com/bystander1995/harrys-house/tree/main/apps/lists"
+      "id": "vault",
+      "name": "Vault",
+      "icon": "🗄️",
+      "url": "apps/vault/",
+      "description": "Project ideas, my toolkit, and hub upgrades. Search, filter, and send anything to To-do.",
+      "repo": "https://github.com/bystander1995/harrys-house/tree/main/apps/vault"
     }
   ]
 }
