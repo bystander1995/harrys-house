@@ -1,0 +1,74 @@
+/*
+  house.css: the shared look for Harry's House and every app inside it.
+
+  Any app can use it by adding this line to its <head>:
+    <link rel="stylesheet" href="https://bystander1995.github.io/harrys-house/house.css">
+  Then use the colour tokens below, e.g. color: var(--hh-blue);
+  Change a colour here and every app that links this file picks it up.
+*/
+:root {
+  /* Brighton & Hove Albion colours */
+  --hh-blue: #0057B8;        /* primary: buttons, links, active items */
+  --hh-blue-dark: #003F87;   /* hover / pressed */
+  --hh-blue-tint: #E7EEF8;   /* soft highlight behind active items */
+  --hh-bg: #F7F5F0;          /* slightly off-white page background */
+  --hh-surface: #FFFFFF;     /* cards and panels */
+  --hh-ink: #0B1F3A;         /* dark navy text */
+  --hh-muted: #5A6478;       /* secondary text */
+  --hh-line: #E3DFD6;        /* borders */
+  --hh-gold: #FDB913;        /* small accent only, used sparingly */
+
+  --hh-radius: 12px;
+  --hh-radius-sm: 8px;
+  --hh-shadow: 0 1px 2px rgba(11, 31, 58, 0.06), 0 4px 14px rgba(11, 31, 58, 0.06);
+  --hh-font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* The blue-and-white stripes, for a thin accent bar */
+  --hh-stripes: repeating-linear-gradient(90deg, var(--hh-blue) 0 14px, #fff 14px 28px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--hh-bg);
+  color: var(--hh-ink);
+  font-family: var(--hh-font);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--hh-blue); }
+a:hover { color: var(--hh-blue-dark); }
+:focus-visible { outline: 2px solid var(--hh-blue); outline-offset: 2px; }
+button, input, select { font: inherit; color: inherit; }
+
+/* Reusable bits */
+.hh-card {
+  background: var(--hh-surface);
+  border: 1px solid var(--hh-line);
+  border-radius: var(--hh-radius);
+  box-shadow: var(--hh-shadow);
+}
+.hh-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 40px; padding: 8px 14px;
+  border: 1px solid var(--hh-blue); border-radius: var(--hh-radius-sm);
+  background: var(--hh-blue); color: #fff; font-weight: 600; text-decoration: none;
+  cursor: pointer;
+}
+.hh-btn:hover { background: var(--hh-blue-dark); border-color: var(--hh-blue-dark); color: #fff; }
+.hh-btn.ghost { background: transparent; color: var(--hh-blue); }
+.hh-btn.ghost:hover { background: var(--hh-blue-tint); color: var(--hh-blue-dark); }
+.hh-input {
+  width: 100%; min-height: 42px; padding: 8px 12px;
+  border: 1px solid var(--hh-line); border-radius: var(--hh-radius-sm);
+  background: var(--hh-surface);
+}
+.hh-pill {
+  display: inline-block; padding: 2px 9px; border-radius: 999px;
+  font-size: 0.75rem; font-weight: 600;
+  background: var(--hh-blue-tint); color: var(--hh-blue-dark);
+}
+.hh-stripes { height: 4px; background: var(--hh-stripes); }
