@@ -1,0 +1,19 @@
+.wrap { max-width: 720px; margin: 0 auto; padding: 16px 16px 120px; display: grid; gap: 14px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+.add { display: flex; gap: 8px; padding: 10px; align-items: flex-end; }
+.add .hh-input { flex: 1; resize: vertical; font: inherit; }
+.hint { margin: 0; font-size: 0.82rem; color: var(--hh-muted); }
+
+.items { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.item { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: start; padding: 12px 12px 12px 14px; }
+.item .body { min-width: 0; display: grid; gap: 4px; }
+.item .text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.item .meta { font-size: 0.75rem; color: var(--hh-muted); }
+.icon-btn {
+  width: 44px; height: 44px; border: 0; border-radius: var(--hh-radius-sm); background: transparent;
+  color: var(--hh-muted); cursor: pointer; font-size: 0.95rem;
+}
+.icon-btn:hover { background: var(--hh-blue-tint); color: var(--hh-blue-dark); }
+
+.empty { text-align: center; color: var(--hh-muted); padding: 32px 16px; border: 1px dashed var(--hh-line); border-radius: var(--hh-radius); }

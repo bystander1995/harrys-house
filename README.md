@@ -26,6 +26,7 @@ free on GitHub Pages.
 | `house.css` | Shared colours and styles any app can use (see below) |
 | `apps/lists/` | The Lists app (project ideas + toolkit), kept inside this repo for now |
 | `apps/lists/ideas.json`, `apps/lists/toolkit.json` | The list data. Edit freely. |
+| `apps/inbox/` | The Inbox: every new idea lands here, unsorted. `store.js` saves them, and the hub's big **Add idea** button uses it too |
 | `apps/todo/` | The To-do app. `store.js` saves tasks; `starter.json` holds tasks added on first open |
 | `scripts/check-embeds.js` | Checks that each app allows being shown inside the hub |
 | `embed-status.json` | Results of that check (written automatically) |

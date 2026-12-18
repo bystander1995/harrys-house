@@ -59,6 +59,27 @@
     </section>
   </main>
 
+  <!-- Big "Add idea" button: on every screen, bottom right, within thumb reach -->
+  <button class="add-idea" id="addIdeaBtn" type="button" aria-haspopup="dialog">
+    <span class="plus" aria-hidden="true">+</span>Add idea
+  </button>
+
+  <dialog class="idea-sheet hh-card" id="ideaSheet" aria-labelledby="ideaSheetTitle">
+    <form id="ideaForm">
+      <h2 id="ideaSheetTitle">New idea</h2>
+      <label for="ideaText" class="sr">Your idea</label>
+      <textarea class="hh-input" id="ideaText" rows="4" maxlength="2000" placeholder="What's the idea?"></textarea>
+      <p class="sheet-hint">It goes straight to your Inbox. Sort it later.</p>
+      <div class="sheet-btns">
+        <button class="hh-btn ghost" type="button" id="ideaCancel">Cancel</button>
+        <button class="hh-btn" type="submit">Save to Inbox</button>
+      </div>
+    </form>
+  </dialog>
+
+  <p class="toast" id="toast" role="status" aria-live="polite"></p>
+
+  <script src="apps/inbox/store.js"></script>
   <script src="hub.js"></script>
 </body>
 </html>
