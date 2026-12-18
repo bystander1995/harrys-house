@@ -9,6 +9,8 @@
 */
 
 const LAST_KEY = "hh.lastApp";
+// Old addresses that now go somewhere else, so bookmarks keep working.
+const RENAMED = { lists: "vault" };
 const $ = (s) => document.querySelector(s);
 
 let APPS = [];
@@ -30,7 +32,7 @@ function h(tag, props, ...kids) {
 function safeUrl(u) {
   if (typeof u !== "string") return "";
   if (/^https:\/\//i.test(u)) return u;
-  if (/^[a-z0-9._\-\/]+$/i.test(u) && !u.startsWith("//")) return u; // relative, e.g. apps/lists/
+  if (/^[a-z0-9._\-\/]+$/i.test(u) && !u.startsWith("//")) return u; // relative, e.g. apps/vault/
   return "";
 }
 
@@ -103,7 +105,12 @@ function setNavOpen(open) {
 }
 
 function currentId() {
-  return (location.hash.replace(/^#\/?/, "").split(/[/?]/)[0] || "home").toLowerCase();
+  const id = (location.hash.replace(/^#\/?/, "").split(/[/?]/)[0] || "home").toLowerCase();
+  return RENAMED[id] || id;
+}
+
+function currentRaw() {
+  return (location.hash.replace(/^#\/?/, "").split(/[/?]/)[0] || "").toLowerCase();
 }
 
 function route() {
@@ -189,8 +196,10 @@ async function start() {
   window.addEventListener("hashchange", route);
 
   // No address given? Go back to the last app you had open.
+  if (location.hash && RENAMED[currentRaw()]) history.replaceState(null, "", "#/" + currentId());
   if (!location.hash || location.hash === "#") {
-    const last = localStorage.getItem(LAST_KEY);
+    let last = localStorage.getItem(LAST_KEY);
+    last = RENAMED[last] || last;
     if (last && last !== "home" && APPS.some((a) => a.id === last)) {
       history.replaceState(null, "", "#/" + last);
     }

@@ -1,6 +1,6 @@
 "use strict";
 /*
-  Lists: searchable, filterable views of ideas.json and toolkit.json.
+  Vault: searchable, filterable views of ideas.json, toolkit.json and upgrades.json.
   To change what's in a list, edit those JSON files. To add a filter,
   add the field name to "filters" below.
 */
@@ -38,12 +38,49 @@ const LISTS = {
           h("dt", { text: "Watch out for" }), h("dd", { text: it.watch || "" }))),
       todoBtn("Try " + it.tool, { type: "tool", key: "tool-" + it.tool, label: "Toolkit: " + it.tool, link: it.link })
     )
+  },
+  upgrades: {
+    file: "upgrades.json",
+    filters: [["status", "Status"], ["section", "Group"], ["size", "Size"], ["needs", "Needs"]],
+    searchKeys: ["title", "what", "section", "note", "status"],
+    sort: null,
+    intro: upgradesIntro,
+    render: (it) => card(
+      it.n ? [h("span", { class: "num", text: "#" + it.n + " " }), it.title] : [it.title],
+      null,
+      [it.status, it.size, it.needs, it.section],
+      it.what ? h("p", { text: it.what }) : null,
+      it.note ? h("p", { class: "note", text: it.note }) : null,
+      it.n && it.status !== "Done"
+        ? todoBtn("Hub upgrade #" + it.n + ": " + it.title, { type: "upgrade", key: "upgrade-" + it.n, label: "Hub upgrade #" + it.n })
+        : null
+    )
   }
 };
 
+// The notes shown above the Hub upgrades list: the goal, things worth knowing, and the suggested order.
+function upgradesIntro(j) {
+  const done = (j.items || []).filter((i) => i.n && i.status === "Done").length;
+  const total = (j.items || []).filter((i) => i.n).length;
+  return h("section", { class: "intro hh-card" },
+    h("h2", { text: "The goal" }),
+    h("p", { text: j.goal || "" }),
+    h("p", { class: "progress", text: done + " of " + total + " upgrades done" }),
+    (j.howTo || []).map((t) => h("p", { class: "muted", text: t })),
+    h("details", {},
+      h("summary", { text: "Worth knowing before building" }),
+      h("ul", {}, (j.worthKnowing || []).map((w) => h("li", {}, h("strong", { text: w.title + " " }), w.text)))),
+    h("details", {},
+      h("summary", { text: "Suggested order" }),
+      h("ol", {}, (j.suggestedOrder || []).map((t) => h("li", { text: t })))));
+}
+
 const $ = (s) => document.querySelector(s);
-const state = { list: localStorage.getItem("hh.lists.tab") === "toolkit" ? "toolkit" : "ideas", q: "", f: {} };
+const TAB_KEY = "hh.vault.tab";
+const savedTab = localStorage.getItem(TAB_KEY) || localStorage.getItem("hh.lists.tab");
+const state = { list: LISTS[savedTab] ? savedTab : "ideas", q: "", f: {} };
 const data = {};
+const extras = {};   // the rest of each JSON file, e.g. the Hub upgrades notes
 
 function h(tag, props, ...kids) {
   const e = document.createElement(tag);
@@ -91,7 +128,8 @@ async function load(name) {
     const r = await fetch(LISTS[name].file, { cache: "no-cache" });
     const j = await r.json();
     data[name] = Array.isArray(j.items) ? j.items : [];
-  } catch (e) { data[name] = []; }
+    extras[name] = j;
+  } catch (e) { data[name] = []; extras[name] = {}; }
   return data[name];
 }
 
@@ -125,6 +163,8 @@ function draw() {
   if (cfg.sort) shown = shown.slice().sort(cfg.sort);
   const main = $("#list");
   main.replaceChildren();
+  const filtering = q || Object.values(state.f).some(Boolean);
+  if (cfg.intro && !filtering) main.append(cfg.intro(extras[state.list] || {}));
   if (!shown.length) main.append(h("div", { class: "empty", text: "Nothing matches. Try clearing the filters." }));
   else main.append(...shown.map(cfg.render));
   $("#count").textContent = shown.length + " of " + items.length;
@@ -132,7 +172,7 @@ function draw() {
 
 async function show(name) {
   state.list = name; state.f = {};
-  localStorage.setItem("hh.lists.tab", name);
+  localStorage.setItem(TAB_KEY, name);
   document.querySelectorAll(".tabs button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.list === name)));
   const items = await load(name);
   buildFilters(items);

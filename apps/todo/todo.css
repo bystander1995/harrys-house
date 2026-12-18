@@ -1,4 +1,4 @@
-.wrap { max-width: 720px; margin: 0 auto; padding: 16px 16px 48px; display: grid; gap: 14px; }
+.wrap { max-width: 720px; margin: 0 auto; padding: 16px 16px 120px; display: grid; gap: 14px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
 .add { display: flex; gap: 8px; padding: 10px; }

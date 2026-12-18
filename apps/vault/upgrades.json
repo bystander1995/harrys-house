@@ -1,0 +1,90 @@
+{
+  "title": "Hub upgrades",
+  "note": "Ideas for making the hub really easy to use. Moved here from IDEAS.md. Edit freely: one object per idea. Set \"status\" to \"Done\" when it's live.",
+  "goal": "I'm out and about, I have an idea, I say it into my phone, and it's in the hub. No typing, no choosing where it goes, no worrying whether it saved.",
+  "howTo": [
+    "This is a menu of ideas, not a spec. Build one item at a time.",
+    "Small, Medium and Large are how big each job is. \"Needs sync\" means the Cloudflare set-up has to be done first."
+  ],
+  "worthKnowing": [
+    {
+      "title": "Saved on the phone isn't backed up.",
+      "text": "Clearing Chrome's data wipes it. Do 37 early, and 38 before relying on this for anything important."
+    },
+    {
+      "title": "Chrome's built-in speech-to-text",
+      "text": "is free and quick to add, but it may send audio to Google and usually needs a connection. Offline, record audio or type."
+    },
+    {
+      "title": "Transcript and recording together",
+      "text": "(3 plus 11) may not work reliably with the built-in option. Test on the phone first."
+    },
+    {
+      "title": "Recordings and photos",
+      "text": "are too big for where the to-do list is saved now (localStorage). Use IndexedDB."
+    },
+    {
+      "title": "AI features",
+      "text": "need a secret key and may cost money per use. The key must sit in a private backend, never in this repo. Ask me before adding any cost."
+    },
+    {
+      "title": "Widgets and phone buttons",
+      "text": "(13) can't be done by a website alone. They need a small Android app or an automation app such as Tasker."
+    }
+  ],
+  "suggestedOrder": [
+    "Items 1 to 6, the \"speak it and forget it\" version",
+    "Items 34, 35 and 37, so nothing gets lost",
+    "Items 7, 8 and 27, quick wins",
+    "Item 38, sync",
+    "AI sorting (18 and 19), once there are enough ideas to need it"
+  ],
+  "items": [
+    {"n": 1, "title": "Inbox", "what": "One place where every new idea lands, unsorted.", "section": "Start here", "size": "Small", "status": "Done", "needs": "", "note": ""},
+    {"n": 2, "title": "Big \"Add idea\" button", "what": "On every hub screen, within thumb reach.", "section": "Start here", "size": "Small", "status": "Done", "needs": "", "note": ""},
+    {"n": 3, "title": "Speak instead of type", "what": "Tap, talk, and it becomes text.", "section": "Start here", "size": "Medium", "status": "Not started", "needs": "", "note": ""},
+    {"n": 4, "title": "Stops and saves by itself", "what": "When I go quiet. No save button.", "section": "Start here", "size": "Small", "status": "Not started", "needs": "", "note": ""},
+    {"n": 5, "title": "Clear \"Saved\" message", "what": "With Undo, plus a short vibration.", "section": "Start here", "size": "Small", "status": "Not started", "needs": "", "note": ""},
+    {"n": 6, "title": "Works with no signal", "what": "The hub opens and typed ideas save offline.", "section": "Start here", "size": "Medium", "status": "Not started", "needs": "", "note": ""},
+    {"n": 7, "title": "Long-press the hub icon", "what": "For \"New idea\" and \"New to-do\".", "section": "Faster ways in", "size": "Small", "status": "Not started", "needs": "", "note": ""},
+    {"n": 8, "title": "Share to the hub from any Android app", "what": "Links, text, songs.", "section": "Faster ways in", "size": "Medium", "status": "Not started", "needs": "", "note": ""},
+    {"n": 9, "title": "Snap a photo", "what": "Posters, receipts, whiteboards.", "section": "Faster ways in", "size": "Medium", "status": "Not started", "needs": "", "note": ""},
+    {"n": 10, "title": "Hum an idea", "what": "Keep the recording, not just the words.", "section": "Faster ways in", "size": "Medium", "status": "Not started", "needs": "", "note": ""},
+    {"n": 11, "title": "Keep the original audio", "what": "In case the transcript is wrong.", "section": "Faster ways in", "size": "Medium", "status": "Not started", "needs": "", "note": ""},
+    {"n": 12, "title": "Message ideas to a private chat bot", "what": "", "section": "Faster ways in", "size": "Large", "status": "Not started", "needs": "Needs sync", "note": ""},
+    {"n": 13, "title": "True one-tap recording", "what": "From a home screen widget or phone button.", "section": "Faster ways in", "size": "Large", "status": "Not started", "needs": "", "note": ""},
+    {"n": 14, "title": "One-tap sorting from the inbox", "what": "Turn an inbox item into a to-do or project idea with one tap.", "section": "Sorting it for me", "size": "Small", "status": "Not started", "needs": "", "note": ""},
+    {"n": 15, "title": "Simple spoken commands", "what": "\"To-do, buy strings\" goes to To-do.", "section": "Sorting it for me", "size": "Small", "status": "Not started", "needs": "", "note": ""},
+    {"n": 16, "title": "Spot likely duplicates", "what": "And offer to merge them.", "section": "Sorting it for me", "size": "Medium", "status": "Not started", "needs": "", "note": ""},
+    {"n": 17, "title": "Understand dates", "what": "\"Remind me Thursday\".", "section": "Sorting it for me", "size": "Large", "status": "Not started", "needs": "", "note": "Reminders need sync."},
+    {"n": 18, "title": "AI titles and files each idea", "what": "With one-tap undo.", "section": "Sorting it for me", "size": "Large", "status": "Not started", "needs": "Needs sync", "note": ""},
+    {"n": 19, "title": "AI splits one long ramble into separate items", "what": "", "section": "Sorting it for me", "size": "Large", "status": "Not started", "needs": "Needs sync", "note": ""},
+    {"n": 20, "title": "Home screen shows what matters", "what": "The inbox, top to-dos and latest AI news.", "section": "Finding and using things", "size": "Medium", "status": "Not started", "needs": "", "note": ""},
+    {"n": 21, "title": "One search box across everything in the hub", "what": "", "section": "Finding and using things", "size": "Medium", "status": "Not started", "needs": "", "note": ""},
+    {"n": 22, "title": "Pin favourites to the top", "what": "", "section": "Finding and using things", "size": "Small", "status": "Not started", "needs": "", "note": ""},
+    {"n": 23, "title": "Swipe to finish, file or bin", "what": "With buttons that do the same.", "section": "Finding and using things", "size": "Medium", "status": "Not started", "needs": "", "note": ""},
+    {"n": 24, "title": "Weekly \"remember this?\"", "what": "Brings back an old idea.", "section": "Finding and using things", "size": "Small", "status": "Not started", "needs": "", "note": ""},
+    {"n": 25, "title": "\"Turn this into a project\" button", "what": "", "section": "Finding and using things", "size": "Medium", "status": "Not started", "needs": "", "note": ""},
+    {"n": 26, "title": "Ask a question out loud", "what": "\"What was that synth idea?\"", "section": "Finding and using things", "size": "Large", "status": "Not started", "needs": "Needs sync", "note": ""},
+    {"n": 27, "title": "Dark mode that follows the phone's setting", "what": "", "section": "Comfort and accessibility", "size": "Small", "status": "Not started", "needs": "", "note": ""},
+    {"n": 28, "title": "Text size setting that applies to every app", "what": "", "section": "Comfort and accessibility", "size": "Small", "status": "Not started", "needs": "", "note": ""},
+    {"n": 29, "title": "High-contrast mode for bright sunlight", "what": "", "section": "Comfort and accessibility", "size": "Small", "status": "Not started", "needs": "", "note": ""},
+    {"n": 30, "title": "Bigger buttons", "what": "Make every button at least 44px tall, with space between them.", "section": "Comfort and accessibility", "size": "Small", "status": "Not started", "needs": "", "note": ""},
+    {"n": 31, "title": "Read notes and summaries aloud", "what": "", "section": "Comfort and accessibility", "size": "Small", "status": "Not started", "needs": "", "note": ""},
+    {"n": 32, "title": "Check every screen with TalkBack", "what": "Android's screen reader.", "section": "Comfort and accessibility", "size": "Small", "status": "Not started", "needs": "", "note": ""},
+    {"n": 33, "title": "Never rely on colour alone to show status", "what": "", "section": "Comfort and accessibility", "size": "Small", "status": "Not started", "needs": "", "note": ""},
+    {"n": 34, "title": "Undo when deleting a to-do", "what": "It currently goes straight away.", "section": "Trust: never lose anything", "size": "Small", "status": "Not started", "needs": "", "note": ""},
+    {"n": 35, "title": "Ask before Restore replaces the to-do list", "what": "", "section": "Trust: never lose anything", "size": "Small", "status": "Not started", "needs": "", "note": ""},
+    {"n": 36, "title": "Bin that keeps deleted things for 30 days", "what": "", "section": "Trust: never lose anything", "size": "Small", "status": "Not started", "needs": "", "note": ""},
+    {"n": 37, "title": "One backup button for the whole hub", "what": "With a reminder to use it.", "section": "Trust: never lose anything", "size": "Medium", "status": "Not started", "needs": "", "note": ""},
+    {"n": 38, "title": "Same data on phone and computer", "what": "", "section": "Trust: never lose anything", "size": "Large", "status": "Not started", "needs": "", "note": "This is the sync set-up."},
+    {"n": 39, "title": "Show \"on this phone only\" or \"synced\" on each item", "what": "", "section": "Trust: never lose anything", "size": "Small", "status": "Not started", "needs": "", "note": "After sync."},
+    {"n": null, "title": "Slide-out menu on phones, and each app has its own address", "what": "", "section": "Already done", "size": "", "status": "Done", "needs": "", "note": ""},
+    {"n": null, "title": "Reopens the last app I used", "what": "", "section": "Already done", "size": "", "status": "Done", "needs": "", "note": ""},
+    {"n": null, "title": "Can be added to the Android home screen", "what": "", "section": "Already done", "size": "", "status": "Done", "needs": "", "note": ""},
+    {"n": null, "title": "Search and filters in Lists (now the Vault)", "what": "", "section": "Already done", "size": "", "status": "Done", "needs": "", "note": ""},
+    {"n": null, "title": "One-tap \"+ To-do\" from ideas and tools", "what": "", "section": "Already done", "size": "", "status": "Done", "needs": "", "note": ""},
+    {"n": null, "title": "Backup and restore for the to-do list", "what": "", "section": "Already done", "size": "", "status": "Done", "needs": "", "note": ""},
+    {"n": null, "title": "Skip link, visible keyboard focus, and reduced motion in the hub shell", "what": "", "section": "Already done", "size": "", "status": "Done", "needs": "", "note": ""}
+  ]
+}

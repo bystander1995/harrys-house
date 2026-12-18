@@ -69,7 +69,7 @@ function render() {
   const ul = $("#tasks");
   ul.replaceChildren();
   if (!items.length) {
-    ul.append(h("li", { class: "empty", text: show === "done" ? "Nothing done yet." : "All clear. Add a task above, or send ideas and tools here from Lists." }));
+    ul.append(h("li", { class: "empty", text: show === "done" ? "Nothing done yet." : "All clear. Add a task above, or send ideas, tools and upgrades here from the Vault." }));
     return;
   }
   items.forEach((t, i) => ul.append(row(t, items[i - 1], items[i + 1])));

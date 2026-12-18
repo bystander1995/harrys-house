@@ -1,6 +1,6 @@
 "use strict";
 /*
-  The to-do list's storage, shared by the To-do app and the Lists app
+  The to-do list's storage, shared by the To-do app and the Vault app
   (so "Add to to-do" on an idea or tool lands in the same list).
 
   For now the list is saved in this browser (localStorage), so each device has
