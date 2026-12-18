@@ -1,10 +1,24 @@
 "use strict";
 /*
-  Vault: searchable, filterable views of ideas.json, toolkit.json and upgrades.json.
+  Vault: my projects (saved on this device, see projects-store.js), plus
+  searchable, filterable views of ideas.json, toolkit.json and upgrades.json.
   To change what's in a list, edit those JSON files. To add a filter,
   add the field name to "filters" below.
 */
+const P = window.HHProjects;
+let editing = null;   // id of the project being edited
+
 const LISTS = {
+  projects: {
+    source: () => (P ? P.list() : []),
+    filters: [["status", "Status"]],
+    searchKeys: ["name", "notes", "status"],
+    sort: null,
+    intro: projectsIntro,
+    introAlways: true,
+    empty: "No projects yet. Create one above, or tap “→ Project” on a project idea or an Inbox idea.",
+    render: (p) => projectCard(p)
+  },
   ideas: {
     file: "ideas.json",
     filters: [["tier", "Size"], ["status", "Status"], ["area", "Area"], ["cost", "Cost"], ["time", "Time"]],
@@ -15,7 +29,9 @@ const LISTS = {
       null,
       [it.tier, it.status, it.area, it.cost, it.time],
       h("p", { text: it.what || "" }),
-      todoBtn("Start: " + it.idea, { type: "idea", key: "idea-" + it.n, label: "Idea #" + it.n })
+      h("div", { class: "actions" },
+        projectBtn(it.idea, it.what, { type: "idea", key: "idea-" + it.n, label: "Idea #" + it.n }),
+        todoBtn("Start: " + it.idea, { type: "idea", key: "idea-" + it.n, label: "Idea #" + it.n }))
     )
   },
   toolkit: {
@@ -79,7 +95,7 @@ function upgradesIntro(j) {
 const $ = (s) => document.querySelector(s);
 const TAB_KEY = "hh.vault.tab";
 const savedTab = localStorage.getItem(TAB_KEY) || localStorage.getItem("hh.lists.tab");
-const state = { list: LISTS[savedTab] ? savedTab : "ideas", q: "", f: {} };
+const state = { list: LISTS[savedTab] ? savedTab : "projects", q: "", f: {} };
 const data = {};
 const extras = {};   // the rest of each JSON file, e.g. the Hub upgrades notes
 
@@ -115,6 +131,77 @@ function todoBtn(text, from) {
   });
   return b;
 }
+// "→ Project" button: turns a project idea into one of my projects.
+function projectBtn(name, notes, from) {
+  const b = h("button", { class: "todo-btn", type: "button" });
+  const mark = () => { b.textContent = "✓ Project"; b.setAttribute("aria-label", "Open projects: " + name); };
+  if (P && P.findFrom(from.key)) mark();
+  else { b.textContent = "→ Project"; b.setAttribute("aria-label", "Turn into a project: " + name); }
+  b.addEventListener("click", () => {
+    if (!P) return toast("Projects couldn't load.");
+    if (P.findFrom(from.key)) return show("projects");
+    const r = P.add(name, notes, from);
+    if (r.added) { toast("Created project: " + name); mark(); }
+  });
+  return b;
+}
+
+// The "Create a project" form at the top of the Projects tab.
+function projectsIntro() {
+  const name = h("input", { class: "hh-input", id: "projName", type: "text", maxlength: "120", placeholder: "Project name", autocomplete: "off" });
+  const notes = h("textarea", { class: "hh-input", id: "projNotes", rows: "2", maxlength: "2000", placeholder: "Notes (optional)" });
+  const form = h("form", { class: "intro hh-card create" },
+    h("h2", { text: "Create a project" }),
+    h("label", { class: "sr", for: "projName", text: "Project name" }), name,
+    h("label", { class: "sr", for: "projNotes", text: "Notes" }), notes,
+    h("button", { class: "hh-btn", type: "submit", text: "Create project" }));
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!P) return toast("Projects couldn't load.");
+    const r = P.add(name.value, notes.value, null);
+    if (!r.added) { name.focus(); return; }
+    toast("Created project: " + r.item.name);
+    refresh();
+  });
+  return form;
+}
+
+function projectCard(p) {
+  const el = h("article", { class: "item hh-card project" });
+  if (editing === p.id) {
+    const name = h("input", { class: "hh-input", type: "text", maxlength: "120", "aria-label": "Project name" });
+    name.value = p.name;
+    const notes = h("textarea", { class: "hh-input", rows: "4", maxlength: "2000", "aria-label": "Notes" });
+    notes.value = p.notes || "";
+    const save = h("button", { class: "hh-btn", type: "button", text: "Save" });
+    const cancel = h("button", { class: "hh-btn ghost", type: "button", text: "Cancel" });
+    save.addEventListener("click", () => { P.update(p.id, { name: name.value, notes: notes.value }); editing = null; refresh(); });
+    cancel.addEventListener("click", () => { editing = null; refresh(); });
+    el.append(name, notes, h("div", { class: "actions" }, save, cancel));
+    setTimeout(() => name.focus(), 0);
+    return el;
+  }
+  const status = h("select", { "aria-label": "Status of " + p.name },
+    P.STATUSES.map((s) => h("option", { value: s, text: s })));
+  status.value = p.status;
+  status.addEventListener("change", () => { P.update(p.id, { status: status.value }); refresh(); });
+  const edit = h("button", { class: "todo-btn", type: "button", text: "Edit", "aria-label": "Edit " + p.name });
+  edit.addEventListener("click", () => { editing = p.id; refresh(); });
+  const del = h("button", { class: "todo-btn danger", type: "button", text: "Delete", "aria-label": "Delete " + p.name });
+  del.addEventListener("click", () => { if (confirm("Delete the project “" + p.name + "”?")) { P.remove(p.id); refresh(); } });
+  el.append(...[
+    h("h2", { text: p.name }),
+    h("div", { class: "pills" }, h("span", { class: "hh-pill", "data-v": p.status, text: p.status })),
+    p.notes ? h("p", { class: "notes", text: p.notes }) : null,
+    p.from && p.from.label ? h("p", { class: "from", text: "From " + p.from.label }) : null,
+    h("div", { class: "actions" },
+      h("label", { class: "status" }, "Status ", status),
+      todoBtn("Project: " + p.name, { type: "project", key: "project-" + p.id, label: "Project: " + p.name }),
+      edit, del)
+  ].filter(Boolean));
+  return el;
+}
+
 let toastTimer = null;
 function toast(msg) {
   const t = $("#toast");
@@ -124,6 +211,7 @@ function toast(msg) {
 }
 
 async function load(name) {
+  if (LISTS[name].source) { data[name] = LISTS[name].source(); extras[name] = {}; return data[name]; }
   if (data[name]) return data[name];
   try {
     const r = await fetch(LISTS[name].file, { cache: "no-cache" });
@@ -165,8 +253,8 @@ function draw() {
   const main = $("#list");
   main.replaceChildren();
   const filtering = q || Object.values(state.f).some(Boolean);
-  if (cfg.intro && !filtering) main.append(cfg.intro(extras[state.list] || {}));
-  if (!shown.length) main.append(h("div", { class: "empty", text: "Nothing matches. Try clearing the filters." }));
+  if (cfg.intro && (cfg.introAlways || !filtering)) main.append(cfg.intro(extras[state.list] || {}));
+  if (!shown.length) main.append(h("div", { class: "empty", text: !items.length && cfg.empty ? cfg.empty : "Nothing matches. Try clearing the filters." }));
   else main.append(...shown.map(cfg.render));
   $("#count").textContent = shown.length + " of " + items.length;
 }
@@ -179,6 +267,15 @@ async function show(name) {
   buildFilters(items);
   draw();
 }
+
+// Re-read projects and redraw (after a change here or in another app).
+function refresh() {
+  if (state.list !== "projects") return;
+  data.projects = LISTS.projects.source();
+  buildFilters(data.projects);
+  draw();
+}
+if (P) P.onChange(refresh);
 
 document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => show(b.dataset.list)));
 $("#q").addEventListener("input", (e) => { state.q = e.target.value; draw(); });

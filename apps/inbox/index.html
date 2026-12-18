@@ -16,11 +16,14 @@
     </form>
 
     <p class="hint">Every new idea lands here, unsorted. Use the blue <b>Add idea</b> button on any screen.
-      Saved on this device for now.</p>
+      Sort it with one tap: <b>→ To-do</b> or <b>→ Project</b>. Saved on this device for now.</p>
 
     <ul class="items" id="items"></ul>
   </div>
+  <p class="toast" id="toast" role="status" aria-live="polite" hidden></p>
   <script src="store.js"></script>
+  <script src="../todo/store.js"></script>
+  <script src="../vault/projects-store.js"></script>
   <script src="inbox.js"></script>
 </body>
 </html>

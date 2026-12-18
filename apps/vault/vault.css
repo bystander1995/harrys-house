@@ -65,3 +65,20 @@ main.wrap { padding-top: 16px; padding-bottom: 120px; display: grid; gap: 12px; 
 .intro .sprints { list-style: none; padding-left: 0; gap: 10px; }
 .intro .sprints .why { color: var(--hh-muted); font-size: 0.85rem; }
 .hh-pill[data-v^="Sprint"] { background: var(--hh-ink); color: #fff; }
+
+/* Projects */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.intro.create textarea { resize: vertical; font: inherit; }
+.intro.create .hh-btn { justify-self: start; min-height: 44px; }
+.item.project textarea { resize: vertical; font: inherit; }
+.item .notes { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--hh-ink); }
+.item .from { font-size: 0.78rem; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.actions .status { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 600; color: var(--hh-muted); }
+.actions select {
+  min-height: 36px; padding: 4px 8px; border: 1px solid var(--hh-line); border-radius: var(--hh-radius-sm);
+  background: var(--hh-surface); font-size: 0.88rem; color: var(--hh-ink);
+}
+.todo-btn.danger { border-color: #9B2C2C; color: #9B2C2C; }
+.todo-btn.danger:hover { background: #FBE4E4; }
+.hh-pill[data-v="Paused"] { background: #FFF2D6; color: #8A5A00; }

@@ -26,7 +26,8 @@ free on GitHub Pages.
 | `backup.js` | One **Backup & restore** for everything the hub saves on a device |
 | `sw.js` | Keeps a copy of the hub on the phone so it opens with no signal |
 | `house.css` | Shared colours and styles any app can use (see below) |
-| `apps/vault/` | The Vault app (project ideas, toolkit and hub upgrades), kept inside this repo for now. It used to be called Lists |
+| `apps/vault/` | The Vault app (projects, project ideas, toolkit and hub upgrades), kept inside this repo for now. It used to be called Lists |
+| `apps/vault/projects-store.js` | Saves my projects (on each device for now). The Inbox uses it too |
 | `apps/vault/ideas.json`, `apps/vault/toolkit.json`, `apps/vault/upgrades.json` | The Vault's data. Edit freely. |
 | `apps/inbox/` | The Inbox: every new idea lands here, unsorted. `store.js` saves them, and the hub's big **Add idea** button uses it too |
 | `apps/todo/` | The To-do app. `store.js` saves tasks; `starter.json` holds tasks added on first open |
@@ -97,6 +98,13 @@ and the ready-made classes `hh-card`, `hh-btn`, `hh-input`, `hh-pill` and `hh-st
 `apps/vault/ideas.json`, `apps/vault/toolkit.json` and `apps/vault/upgrades.json` hold the data, one `{ … }`
 per row. Edit them on GitHub like `apps.json`. To change an idea's status, change
 its `"status"` to `Not started`, `Exploring`, `In progress`, `Done` or `Dropped`.
+
+## Projects
+
+In the **Vault**, the **Projects** tab lists my projects. Create one there, tap
+**→ Project** on any project idea, or tap **→ Project** on an Inbox idea. Each
+project has a status, notes, Edit, Delete and **+ To-do**. Like the to-do list,
+projects are saved on each device until sync is set up.
 
 ## The to-do list
 

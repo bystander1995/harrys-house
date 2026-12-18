@@ -10,7 +10,7 @@
   Apps on other addresses (like the News tracker) aren't covered: they need
   signal. Bump VERSION only if the list of files below changes a lot.
 */
-const VERSION = "hh-v1";
+const VERSION = "hh-v2";
 const WAIT_MS = 4000;   // how long to wait for the network before using the copy
 
 const FILES = [
@@ -18,7 +18,7 @@ const FILES = [
   "manifest.json", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png",
   "apps/inbox/", "apps/inbox/index.html", "apps/inbox/inbox.css", "apps/inbox/inbox.js", "apps/inbox/store.js",
   "apps/todo/", "apps/todo/index.html", "apps/todo/todo.css", "apps/todo/todo.js", "apps/todo/store.js", "apps/todo/starter.json",
-  "apps/vault/", "apps/vault/index.html", "apps/vault/vault.css", "apps/vault/vault.js",
+  "apps/vault/", "apps/vault/index.html", "apps/vault/vault.css", "apps/vault/vault.js", "apps/vault/projects-store.js",
   "apps/vault/ideas.json", "apps/vault/toolkit.json", "apps/vault/upgrades.json"
 ];
 

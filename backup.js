@@ -25,10 +25,10 @@
   }
 
   const HHBackup = {
-    // A short summary, e.g. "12 to-dos and 3 ideas".
-    summary() { return count("hh.todos") + " to-dos and " + count("hh.inbox") + " Inbox ideas"; },
+    // A short summary, e.g. "12 to-dos, 3 Inbox ideas and 2 projects".
+    summary() { return count("hh.todos") + " to-dos, " + count("hh.inbox") + " Inbox ideas and " + count("hh.projects") + " projects"; },
 
-    hasData() { return count("hh.todos") + count("hh.inbox") > 0; },
+    hasData() { return count("hh.todos") + count("hh.inbox") + count("hh.projects") > 0; },
 
     lastBackup() { const v = localStorage.getItem(LAST_KEY); return v ? new Date(v) : null; },
 
