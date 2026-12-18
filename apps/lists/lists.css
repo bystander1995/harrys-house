@@ -38,3 +38,16 @@ main.wrap { padding-top: 16px; padding-bottom: 40px; display: grid; gap: 12px; g
 .hh-pill[data-v="Later"], .hh-pill[data-v="Not started"] { background: #ECEAE4; color: #5A6478; }
 
 .empty { grid-column: 1 / -1; text-align: center; color: var(--hh-muted); padding: 40px 16px; border: 1px dashed var(--hh-line); border-radius: var(--hh-radius); }
+
+.todo-btn {
+  justify-self: start; min-height: 34px; padding: 4px 12px; border-radius: 999px;
+  border: 1px solid var(--hh-blue); background: transparent; color: var(--hh-blue);
+  font-weight: 600; font-size: 0.85rem; cursor: pointer;
+}
+.todo-btn:hover { background: var(--hh-blue-tint); }
+.toast {
+  position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+  max-width: calc(100% - 32px); padding: 10px 16px; border-radius: 999px;
+  background: var(--hh-ink); color: #fff; font-size: 0.9rem; box-shadow: var(--hh-shadow); z-index: 10;
+}
+.toast[hidden] { display: none; }

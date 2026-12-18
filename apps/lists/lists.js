@@ -14,7 +14,8 @@ const LISTS = {
       [h("span", { class: "num", text: "#" + it.n + " " }), it.idea],
       null,
       [it.tier, it.status, it.area, it.cost, it.time],
-      h("p", { text: it.what || "" })
+      h("p", { text: it.what || "" }),
+      todoBtn("Start: " + it.idea, { type: "idea", key: "idea-" + it.n, label: "Idea #" + it.n })
     )
   },
   toolkit: {
@@ -34,7 +35,8 @@ const LISTS = {
           h("dt", { text: "Price" }), h("dd", { text: it.price || "" }),
           h("dt", { text: "Setup" }), h("dd", { text: it.setup || "" }),
           h("dt", { text: "Why I'd use it" }), h("dd", { text: it.why || "" }),
-          h("dt", { text: "Watch out for" }), h("dd", { text: it.watch || "" })))
+          h("dt", { text: "Watch out for" }), h("dd", { text: it.watch || "" }))),
+      todoBtn("Try " + it.tool, { type: "tool", key: "tool-" + it.tool, label: "Toolkit: " + it.tool, link: it.link })
     )
   }
 };
@@ -62,6 +64,25 @@ function card(titleParts, link, pills, ...body) {
     h("h2", {}, title),
     h("div", { class: "pills" }, pills.filter(Boolean).map((p) => h("span", { class: "hh-pill", "data-v": p, text: p }))),
     ...body);
+}
+
+// "+ To-do" button: sends this idea or tool to the To-do app.
+function todoBtn(text, from) {
+  const b = h("button", { class: "todo-btn", type: "button", "aria-label": "Add to to-do: " + text, text: "+ To-do" });
+  b.addEventListener("click", () => {
+    if (!window.HHTodo) return toast("The to-do list couldn't load.");
+    const r = window.HHTodo.add(text, from);
+    if (r.added) { toast("Added to your to-do list: " + text); b.textContent = "✓ On to-do"; }
+    else if (r.reason === "duplicate") { toast("Already on your to-do list."); b.textContent = "✓ On to-do"; }
+  });
+  return b;
+}
+let toastTimer = null;
+function toast(msg) {
+  const t = $("#toast");
+  t.textContent = msg; t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, 2600);
 }
 
 async function load(name) {
