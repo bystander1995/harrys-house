@@ -26,6 +26,7 @@ free on GitHub Pages.
 | `house.css` | Shared colours and styles any app can use (see below) |
 | `apps/lists/` | The Lists app (project ideas + toolkit), kept inside this repo for now |
 | `apps/lists/ideas.json`, `apps/lists/toolkit.json` | The list data. Edit freely. |
+| `apps/todo/` | The To-do app. `store.js` saves tasks; `starter.json` holds tasks added on first open |
 | `scripts/check-embeds.js` | Checks that each app allows being shown inside the hub |
 | `embed-status.json` | Results of that check (written automatically) |
 | `.github/workflows/check-embeds.yml` | Runs the check weekly and when `apps.json` changes |
@@ -93,6 +94,17 @@ and the ready-made classes `hh-card`, `hh-btn`, `hh-input`, `hh-pill` and `hh-st
 `apps/lists/ideas.json` and `apps/lists/toolkit.json` hold the data, one `{ … }`
 per row. Edit them on GitHub like `apps.json`. To change an idea's status, change
 its `"status"` to `Not started`, `Exploring`, `In progress`, `Done` or `Dropped`.
+
+## The to-do list
+
+Add tasks in **To-do**, or tap **+ To-do** on any idea or tool in **Lists** to send
+it over (it remembers where it came from). Tick tasks off, edit them with ✎ and
+reorder them with the arrows.
+
+For now the list is saved **on each device** (in the browser). To copy it to
+another device, open **Backup, restore and tidy up**, tap **Backup**, then
+**Restore from file** on the other device. Syncing across devices comes with the
+Cloudflare task that's already on the list.
 
 ## Running it on your computer
 
