@@ -1,1 +1,121 @@
-# harrys-house
+# Harry's House
+
+My personal web hub: every app I build, in one place, in Brighton & Hove Albion
+blue and white. It's plain HTML, CSS and JavaScript with no build step, hosted
+free on GitHub Pages.
+
+**Live at:** https://bystander1995.github.io/harrys-house/
+
+> This repository is public. Never put passwords or API keys in it.
+
+## How it works
+
+- The hub is a **shell**: a sidebar (a slide-out menu on phones) plus a main area
+  that shows the chosen app inside the page, so you never leave the hub.
+- Each app lives in **its own repo** with its own deployment. The hub only keeps a
+  list of them in `apps.json` and never copies their code, so when an app is
+  updated, the hub shows the new version straight away.
+- Each app has its own address, e.g. `…/harrys-house/#/news`, so you can bookmark
+  it. Opening the hub with no address takes you back to the app you had open last.
+- Switching between apps keeps each one where you left it.
+
+| File | What it does |
+| --- | --- |
+| `index.html`, `hub.css`, `hub.js` | The hub shell |
+| `apps.json` | **The app list.** Add an app here. |
+| `house.css` | Shared colours and styles any app can use (see below) |
+| `apps/lists/` | The Lists app (project ideas + toolkit), kept inside this repo for now |
+| `apps/lists/ideas.json`, `apps/lists/toolkit.json` | The list data. Edit freely. |
+| `scripts/check-embeds.js` | Checks that each app allows being shown inside the hub |
+| `embed-status.json` | Results of that check (written automatically) |
+| `.github/workflows/check-embeds.yml` | Runs the check weekly and when `apps.json` changes |
+| `manifest.json`, `icons/` | Let you add the hub to your Android home screen |
+
+### Why plain HTML and no framework?
+
+It's the same setup as the news app: nothing to install, nothing to build, and you
+can edit any file right on GitHub and see it live a minute later. The hub is small
+(a menu, some cards and frames), so a framework like React would add tools to learn
+without making anything better. If it ever grows a lot, moving to Vite is easy.
+
+## Adding a new app
+
+1. Put the app online (for example its own repo on GitHub Pages).
+2. Open `apps.json` on GitHub, click the pencil ✏️ and add an entry:
+
+   ```json
+   {
+     "id": "recipes",
+     "name": "Recipes",
+     "icon": "🍲",
+     "url": "https://bystander1995.github.io/recipes/",
+     "description": "One line about what it does.",
+     "repo": "https://github.com/bystander1995/recipes"
+   }
+   ```
+
+   `id` is the address (`#/recipes`): lowercase letters, numbers and dashes only.
+   `url` must start with `https://`, or be a folder inside this repo like `apps/lists/`.
+   Remember the comma between entries.
+3. Click **Commit changes**. In about a minute it's in the menu and on the home page.
+
+The **Check apps** Action then runs by itself. If the new app refuses to be shown
+inside other pages, you'll see a yellow warning in the Actions tab, and the hub
+shows that app with an "Open in new tab" button and exactly what to change.
+
+Apps on `bystander1995.github.io` (any of my GitHub Pages sites) always work,
+because they're on the same site as the hub.
+
+## Using the shared look in another app
+
+Add this to the app's `<head>`:
+
+```html
+<link rel="stylesheet" href="https://bystander1995.github.io/harrys-house/house.css">
+```
+
+Then use the colours, e.g. `color: var(--hh-blue);` or `background: var(--hh-bg);`,
+and the ready-made classes `hh-card`, `hh-btn`, `hh-input`, `hh-pill` and `hh-stripes`.
+
+| Token | Colour | Use |
+| --- | --- | --- |
+| `--hh-blue` | `#0057B8` | Buttons, links, active items |
+| `--hh-blue-dark` | `#003F87` | Hover |
+| `--hh-blue-tint` | `#E7EEF8` | Soft highlight |
+| `--hh-bg` | `#F7F5F0` | Off-white page background |
+| `--hh-surface` | `#FFFFFF` | Cards |
+| `--hh-ink` | `#0B1F3A` | Dark navy text |
+| `--hh-muted` | `#5A6478` | Secondary text |
+| `--hh-line` | `#E3DFD6` | Borders |
+
+## Editing the lists
+
+`apps/lists/ideas.json` and `apps/lists/toolkit.json` hold the data, one `{ … }`
+per row. Edit them on GitHub like `apps.json`. To change an idea's status, change
+its `"status"` to `Not started`, `Exploring`, `In progress`, `Done` or `Dropped`.
+
+## Running it on your computer
+
+You need any small web server (opening `index.html` directly won't load the JSON files):
+
+```bash
+python3 -m http.server 8000
+# then open http://localhost:8000
+```
+
+Run the tests with `node --test scripts/check-embeds.test.js`.
+
+## Deploying (one-time setup)
+
+1. **Settings → General → Danger Zone → Change visibility → Public.**
+   (Free GitHub Pages needs a public repo.)
+2. **Settings → Pages → Build and deployment → Source: Deploy from a branch**,
+   Branch: **main**, folder **/ (root)** → **Save**.
+3. Wait a minute, then open https://bystander1995.github.io/harrys-house/.
+4. Optional: **Actions → Check apps → Run workflow** to run the first embed check.
+
+After that, every commit to `main` goes live by itself.
+
+### On your Android phone
+
+Open the link in Chrome, tap **⋮ → Add to Home screen**, and the hub opens like an app.
