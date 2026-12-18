@@ -1,0 +1,33 @@
+{
+  "title": "Project ideas",
+  "note": "Copied from my 'Claude Code build ideas' sheet in December 2026. Edit freely: one object per idea.",
+  "items": [
+    { "n": 1,  "idea": "Scrapers & alerts", "tier": "Small", "time": "Days", "cost": "Free", "status": "Not started", "area": "Life", "what": "Alerts for things you're hunting: cheap flights, restocks, flats, concert tickets." },
+    { "n": 2,  "idea": "Read-later digest", "tier": "Small", "time": "Days", "cost": "Free", "status": "Not started", "area": "Knowledge", "what": "Saved articles, newsletters and YouTube videos summarised into a weekly digest." },
+    { "n": 3,  "idea": "Bill & deal watcher", "tier": "Small", "time": "Days", "cost": "Free", "status": "Not started", "area": "Money", "what": "Flags when switching energy, broadband or phone contracts is worth it." },
+    { "n": 4,  "idea": "Getting-around dashboard", "tier": "Small", "time": "Days", "cost": "Free", "status": "Not started", "area": "Life", "what": "Live train and bus times for your regular routes, padel court availability, when to leave." },
+    { "n": 5,  "idea": "Personal \"everything\" log", "tier": "Small", "time": "Days", "cost": "Free", "status": "Not started", "area": "Life", "what": "Albums, matches, ideas and gigs in one searchable place, with a yearly 'wrapped'." },
+    { "n": 28, "idea": "Wi-Fi motion detector", "tier": "Small", "time": "Days", "cost": "Low", "status": "Not started", "area": "Home", "what": "Detects movement at home from changes in Wi-Fi signals, no cameras. Two ESP32 boards (roughly £5–10 each) plus free example code." },
+    { "n": 6,  "idea": "Smart sample & idea library", "tier": "Medium", "time": "1–3 weeks", "cost": "Free", "status": "Not started", "area": "Music", "what": "Auto-tags samples, stems and voice memos by key, BPM and mood (librosa); searchable." },
+    { "n": 7,  "idea": "Ear-training / practice app", "tier": "Medium", "time": "1–3 weeks", "cost": "Free", "status": "Not started", "area": "Music", "what": "Drills your own weak spots using sounds and chords from your own music." },
+    { "n": 8,  "idea": "Fridge-based meal planner", "tier": "Medium", "time": "1–3 weeks", "cost": "Free", "status": "Not started", "area": "Home", "what": "Plans the week from what you have, builds the shopping list, learns what you actually cook." },
+    { "n": 9,  "idea": "Sleep, mood & habit tracker", "tier": "Medium", "time": "1–3 weeks", "cost": "Free", "status": "Not started", "area": "Health", "what": "Tracks the questions you choose and shows correlations, e.g. caffeine vs sleep." },
+    { "n": 10, "idea": "Paperwork vault", "tier": "Medium", "time": "1–3 weeks", "cost": "Free", "status": "Not started", "area": "Money", "what": "Scans letters, receipts and warranties, files them, reminds you of renewals and return windows." },
+    { "n": 11, "idea": "Personal search engine", "tier": "Medium", "time": "1–3 weeks", "cost": "Free", "status": "Not started", "area": "Knowledge", "what": "Indexes notes, emails, bookmarks and PDFs; ask questions in plain English." },
+    { "n": 12, "idea": "Language tutor", "tier": "Medium", "time": "1–3 weeks", "cost": "Free", "status": "Not started", "area": "Knowledge", "what": "Practice built from your own messages and interests, with spaced review of words you forget." },
+    { "n": 13, "idea": "Music recommender", "tier": "Medium", "time": "1–3 weeks", "cost": "Free", "status": "Not started", "area": "Music", "what": "Already planned. Add 'why I'd like this' explanations from your own ratings." },
+    { "n": 14, "idea": "One-command release pipeline", "tier": "Medium", "time": "1–3 weeks", "cost": "Free", "status": "Not started", "area": "Music", "what": "Loudness mastering, metadata, artwork and canvas loops, artist site update in one go." },
+    { "n": 15, "idea": "Home automation", "tier": "Medium", "time": "1–3 weeks", "cost": "Low", "status": "Not started", "area": "Home", "what": "Home Assistant plus cheap sensors: routine lighting, leaving-the-house check, energy alerts." },
+    { "n": 16, "idea": "Personal finance brain", "tier": "Medium", "time": "1–3 weeks", "cost": "Free", "status": "Not started", "area": "Money", "what": "Bank CSV / Open Banking import, auto-categorising, forgotten subscriptions, plain-English questions." },
+    { "n": 17, "idea": "A small game", "tier": "Large", "time": "Weeks–2 months", "cost": "Free", "status": "Not started", "area": "Fun", "what": "Best way to learn programming quickly; entirely yours." },
+    { "n": 19, "idea": "Parametric racket designer", "tier": "Large", "time": "Weeks–2 months", "cost": "Free", "status": "Not started", "area": "Padel", "what": "Adjust balance, weight, shape and hole pattern; outputs specs and CAD files." },
+    { "n": 20, "idea": "Own audio plugin (JUCE)", "tier": "Large", "time": "Weeks–2 months", "cost": "Free", "status": "Not started", "area": "Music", "what": "A VST/AU effect or instrument with your signature sound." },
+    { "n": 21, "idea": "Local AI voice assistant", "tier": "Large", "time": "Weeks–2 months", "cost": "Medium", "status": "Not started", "area": "Fun", "what": "Runs on a Raspberry Pi with your own wake word and custom skills; no Big Tech." },
+    { "n": 22, "idea": "Self-hosted \"own your data\" stack", "tier": "Huge", "time": "Months", "cost": "Medium", "status": "Not started", "area": "Life", "what": "Replace cloud photos, notes, storage and email with a home server; unified timeline search." },
+    { "n": 23, "idea": "Generative music system", "tier": "Huge", "time": "Months", "cost": "Free", "status": "Not started", "area": "Music", "what": "Composes endlessly in your style: radio stream, installation piece or sketch tool." },
+    { "n": 24, "idea": "Video game with real depth", "tier": "Huge", "time": "Months", "cost": "Free", "status": "Not started", "area": "Fun", "what": "Rhythm game around your music, a roguelike or a sim; you make the soundtrack. Release on Steam/itch.io." },
+    { "n": 25, "idea": "Personal AI that runs your life", "tier": "Huge", "time": "Months", "cost": "Low", "status": "Not started", "area": "Life", "what": "Long-term memory, drafts replies, chases deadlines, overnight research, morning briefs." },
+    { "n": 26, "idea": "Hardware product", "tier": "Huge", "time": "Months", "cost": "High", "status": "Not started", "area": "Padel / Music", "what": "Smart padel racket sensor, or a custom MIDI controller / groovebox: electronics, firmware, enclosure, app." },
+    { "n": 27, "idea": "Own DAW / music engine", "tier": "Huge", "time": "Months", "cost": "Free", "status": "Not started", "area": "Music", "what": "Timeline, mixer, plugin hosting, built-in AI features. The most complex on the list." }
+  ]
+}
