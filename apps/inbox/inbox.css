@@ -27,8 +27,14 @@
 }
 .sort-btn:hover { background: var(--hh-blue-tint); }
 .toast {
+  display: flex; align-items: center; gap: 12px;
   position: fixed; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
-  max-width: calc(100% - 32px); margin: 0; padding: 10px 16px; border-radius: 999px;
+  width: max-content; max-width: calc(100% - 32px); margin: 0; padding: 10px 16px; border-radius: 16px;
   background: var(--hh-ink); color: #fff; font-weight: 600; box-shadow: var(--hh-shadow); z-index: 10;
 }
 .toast[hidden] { display: none; }
+.item .title { overflow-wrap: anywhere; }
+.item .title + .text { color: var(--hh-muted); font-size: 0.9rem; }
+.sort-btn.suggested { background: var(--hh-blue); color: #fff; }
+.toast button { border: 0; background: transparent; color: #9CC4FF; font-weight: 700; min-height: 36px; padding: 0 6px; cursor: pointer; }
+.toast button[hidden] { display: none; }

@@ -31,6 +31,7 @@ free on GitHub Pages.
 | `apps/vault/projects-store.js` | Saves my projects (on each device for now). The Inbox uses it too |
 | `apps/vault/ideas.json`, `apps/vault/toolkit.json`, `apps/vault/upgrades.json` | The Vault's data. Edit freely. |
 | `apps/inbox/` | The Inbox: every new idea lands here, unsorted. `store.js` saves them, and the hub's big **Add idea** button uses it too |
+| `apps/inbox/sorter.js`, `apps/inbox/capture.js` | The sorting rules (no AI): short titles, "to-do …" / "project …" commands, splitting a ramble, and answering questions in search |
 | `apps/todo/` | The To-do app. `store.js` saves tasks; `starter.json` holds tasks added on first open |
 | `scripts/check-embeds.js` | Checks that each app allows being shown inside the hub |
 | `embed-status.json` | Results of that check (written automatically) |
@@ -110,6 +111,20 @@ Vault item to pin it.
 The Vault's **Apps** tab finds every app published with GitHub Pages by itself
 (it leaves out this hub and the padel app). It asks GitHub at most once an hour.
 
+## Sorting rules (no AI)
+
+When you add an idea (with **+ Add idea** or in the Inbox):
+- Start with **“to-do”** (or “remind me to”) and it goes straight to To-do. Start
+  with **“project”** and it becomes a project. Everything else lands in the Inbox
+  with a short title.
+- Say several things at once with **“and also”**, **“oh and”**, a new line or
+  “;” between them, and each becomes its own item.
+- A message shows where it went, with **Undo**.
+
+In the search box, ask a question like “what was that synth idea?” (or tap 🎤 and
+say it) and the best matches come first. These are simple rules, so they're
+rough. The AI options to review are #42 to #44 in Vault → Hub upgrades.
+
 ## Projects
 
 In the **Vault**, the **Projects** tab lists my projects. Create one there, tap
@@ -139,7 +154,7 @@ python3 -m http.server 8000
 # then open http://localhost:8000
 ```
 
-Run the tests with `node --test scripts/check-embeds.test.js`.
+Run the tests with `node --test scripts/*.test.js`.
 
 ## Deploying (one-time setup)
 

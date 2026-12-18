@@ -24,12 +24,14 @@
     // Newest first.
     list: read,
 
-    // Add an idea. `where` is the screen it was added from, e.g. "News tracker".
-    // Returns the new item, or null if the text was empty.
-    add(text, where) {
+    // Add an idea. `where` is the screen it was added from, e.g. "News tracker";
+    // `title` is an optional short title. Returns the new item, or null if the text was empty.
+    add(text, where, title) {
       const t = clean(text, 2000);
       if (!t) return null;
       const item = { id: newId(), text: t, createdAt: new Date().toISOString(), where: clean(where, 60) };
+      const ti = clean(title, 80);
+      if (ti && ti !== t) item.title = ti;
       const items = read();
       items.unshift(item);
       write(items);

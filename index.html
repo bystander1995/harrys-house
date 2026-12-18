@@ -45,7 +45,8 @@
       </div>
       <form class="search" role="search" id="searchForm">
         <label for="search" class="sr">Search everything</label>
-        <input class="hh-input" id="search" type="search" placeholder="🔍 Search everything…" autocomplete="off">
+        <input class="hh-input" id="search" type="search" placeholder="🔍 Search, or ask “what was that synth idea?”" autocomplete="off">
+        <button class="mic" id="micBtn" type="button" aria-label="Ask out loud" title="Ask out loud" hidden>🎤</button>
       </form>
       <div class="results" id="results" hidden aria-live="polite"></div>
       <div id="homeBody">
@@ -101,7 +102,8 @@
       <h2 id="ideaSheetTitle">New idea</h2>
       <label for="ideaText" class="sr">Your idea</label>
       <textarea class="hh-input" id="ideaText" rows="4" maxlength="2000" placeholder="What's the idea?"></textarea>
-      <p class="sheet-hint">It goes straight to your Inbox. Sort it later.</p>
+      <p class="sheet-hint">It goes straight to your Inbox. Sort it later.<br>
+        Tip: start with “to-do” or “project” to file it there. Several things at once? Put “and also” between them.</p>
       <div class="sheet-btns">
         <button class="hh-btn ghost" type="button" id="ideaCancel">Cancel</button>
         <button class="hh-btn" type="submit">Save to Inbox</button>
@@ -123,12 +125,14 @@
     <p class="sheet-hint" id="backupStatus" role="status" aria-live="polite"></p>
   </dialog>
 
-  <p class="toast" id="toast" role="status" aria-live="polite"></p>
+  <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastText"></span><button type="button" id="toastUndo" hidden>Undo</button></div>
 
   <script src="apps/inbox/store.js"></script>
   <script src="apps/todo/store.js"></script>
   <script src="apps/vault/projects-store.js"></script>
   <script src="pins.js"></script>
+  <script src="apps/inbox/sorter.js"></script>
+  <script src="apps/inbox/capture.js"></script>
   <script src="backup.js"></script>
   <script src="hub.js"></script>
 </body>

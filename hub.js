@@ -160,12 +160,16 @@ function route() {
 
 // ---- Big "Add idea" button: saves straight to the Inbox from any screen ----
 let toastTimer;
-function toast(msg) {
+// A short message at the bottom. Pass `undo` to show an Undo button (kept up a bit longer).
+function toast(msg, undo) {
   const t = $("#toast");
-  t.textContent = msg;
+  const btn = $("#toastUndo");
+  $("#toastText").textContent = msg;
+  btn.hidden = !undo;
+  btn.onclick = undo ? () => { undo(); t.classList.remove("show"); toast("Undone"); } : null;
   t.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove("show"), 3000);
+  toastTimer = setTimeout(() => t.classList.remove("show"), undo ? 6000 : 3000);
 }
 
 function setupAddIdea() {
@@ -185,11 +189,15 @@ function setupAddIdea() {
   $("#ideaForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const app = APPS.find((a) => a.id === currentId());
-    const item = window.HHInbox.add(text.value, app ? app.name : "Home");
-    if (!item) { text.focus(); return; }
+    const where = app ? app.name : "Home";
+    // Split a ramble and file "to-do…" / "project…" by the rules in apps/inbox/sorter.js.
+    const r = window.HHCapture ? window.HHCapture.save(text.value, where) : null;
+    if (!r) { if (!window.HHInbox.add(text.value, where)) { text.focus(); return; } }
+    else if (!r.saved.length) { text.focus(); return; }
     text.value = "";
     sheet.close();
-    toast("Saved to Inbox");
+    if (currentId() === "home") renderHome();
+    toast(r ? r.summary : "Saved to Inbox", r ? () => { r.undo(); if (currentId() === "home") renderHome(); } : null);
   });
 }
 
@@ -309,7 +317,7 @@ function fillList(ul, items, empty) {
 function renderPanels() {
   const inbox = window.HHInbox ? window.HHInbox.list() : [];
   $("#inboxCount").textContent = inbox.length ? "(" + inbox.length + ")" : "";
-  fillList($("#inboxList"), inbox.slice(0, 3).map((i) => h("li", { text: shortText(i.text, 90) })),
+  fillList($("#inboxList"), inbox.slice(0, 3).map((i) => h("li", { text: shortText(i.title || i.text, 90) })),
     "Empty. Tap Add idea to catch one.");
 
   const open = window.HHTodo ? window.HHTodo.list().filter((t) => !t.done) : [];
@@ -397,6 +405,25 @@ function resultLink(r) {
   return h("a", { href: "#/" + r.hub }, ...kids);
 }
 
+// Questions ("what was that synth idea?") are answered from everything, best match first.
+function answerQuestion(q) {
+  const S = window.HHSorter;
+  const words = S.keywords(q);
+  if (!words.length) return [];
+  const all = [];
+  const push = (kind, label, hay, target) => all.push(Object.assign({ kind, label }, target, { score: S.score(hay, words) }));
+  for (const a of APPS) push("App", a.name, a.name + " " + a.description, { hub: a.id });
+  for (const i of (window.HHInbox ? window.HHInbox.list() : [])) push("Inbox", i.title || shortText(i.text, 100), i.text, { hub: "inbox", sub: i.title ? i.text : "" });
+  for (const t of (window.HHTodo ? window.HHTodo.list() : [])) push("To-do", shortText(t.text, 100), t.text, { hub: "todo" });
+  for (const p of (window.HHProjects ? window.HHProjects.list() : [])) push("Project", p.name, p.name + " " + p.notes, { sub: p.notes, vault: { tab: "projects", q: p.name } });
+  if (searchIndex) {
+    for (const i of searchIndex.ideas) push("Project idea", "#" + i.n + " " + i.idea, i.idea + " " + i.what + " " + i.area, { sub: i.what, vault: { tab: "ideas", q: i.idea } });
+    for (const t of searchIndex.tools) push("Tool", t.tool, [t.tool, t.category, t.what, t.usedFor].join(" "), { sub: t.what, vault: { tab: "toolkit", q: t.tool } });
+    for (const u of searchIndex.upgrades) push("Hub upgrade", (u.n ? "#" + u.n + " " : "") + u.title, [u.title, u.what, u.note].join(" "), { sub: u.status, vault: { tab: "upgrades", q: u.title } });
+  }
+  return all.filter((r) => r.score > 0).sort((a, b) => b.score - a.score).slice(0, 8);
+}
+
 async function runSearch() {
   const q = $("#search").value.trim();
   const box = $("#results");
@@ -405,8 +432,18 @@ async function runSearch() {
   if (!q) return;
   if (!searchIndex) searchIndex = await buildSearchIndex();
   if ($("#search").value.trim() !== q) return;   // they kept typing
-  const groups = searchAll(q);
   box.replaceChildren();
+  if (window.HHSorter && window.HHSorter.isQuestion(q)) {
+    const best = answerQuestion(q);
+    if (best.length) {
+      const words = window.HHSorter.keywords(q).join(", ");
+      box.append(h("section", { class: "r-group hh-card answer" },
+        h("h2", { text: "Best matches for: " + words }),
+        h("ul", {}, best.map((r) => h("li", {}, resultLink(Object.assign({}, r, { sub: r.kind + (r.sub ? " · " + shortText(r.sub, 80) : "") })))))));
+      return;
+    }
+  }
+  const groups = searchAll(q);
   if (!groups.length) { box.append(h("p", { class: "muted", text: "Nothing found for “" + q + "”." })); return; }
   const MAX = 5;
   for (const g of groups) {
@@ -421,11 +458,35 @@ async function runSearch() {
   }
 }
 
+// 🎤 Ask out loud: Chrome turns speech into text (it may send the audio to Google, and needs signal).
+function setupMic() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const btn = $("#micBtn");
+  if (!SR) return;
+  btn.hidden = false;
+  let rec = null;
+  btn.addEventListener("click", () => {
+    if (rec) { rec.stop(); return; }
+    rec = new SR();
+    rec.lang = "en-GB";
+    rec.interimResults = true;
+    btn.classList.add("on"); btn.setAttribute("aria-label", "Stop listening");
+    rec.onresult = (e) => {
+      $("#search").value = Array.from(e.results).map((r) => r[0].transcript).join(" ");
+      runSearch();
+    };
+    rec.onerror = () => toast("Couldn't hear that. Check the microphone permission and your signal.");
+    rec.onend = () => { rec = null; btn.classList.remove("on"); btn.setAttribute("aria-label", "Ask out loud"); };
+    rec.start();
+  });
+}
+
 function setupHome() {
   $("#searchForm").addEventListener("submit", (e) => e.preventDefault());
   $("#search").addEventListener("input", runSearch);
   $("#search").addEventListener("keydown", (e) => { if (e.key === "Escape") { $("#search").value = ""; runSearch(); } });
   $("#searchTop").addEventListener("click", () => setTimeout(() => $("#search").focus(), 50));
+  setupMic();
   // Keep the home screen up to date when an app changes something.
   window.addEventListener("storage", (e) => {
     if (e.key && e.key.startsWith("hh.") && currentId() === "home") { renderPinned(); renderPanels(); buildCards(); }
