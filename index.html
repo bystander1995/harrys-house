@@ -20,6 +20,7 @@
     </button>
     <a class="brand" href="#/">Harry's <b>House</b></a>
     <span class="topbar-title" id="topTitle"></span>
+    <a class="top-open" id="searchTop" href="#/" aria-label="Search everything">🔍</a>
     <a class="top-open" id="openNewTop" href="#" target="_blank" rel="noopener" aria-label="Open this app in a new tab" hidden>↗</a>
   </header>
 
@@ -42,11 +43,37 @@
         <h1>Welcome home, Harry</h1>
         <p>Everything I'm building, in one place.</p>
       </div>
+      <form class="search" role="search" id="searchForm">
+        <label for="search" class="sr">Search everything</label>
+        <input class="hh-input" id="search" type="search" placeholder="🔍 Search everything…" autocomplete="off">
+      </form>
+      <div class="results" id="results" hidden aria-live="polite"></div>
+      <div id="homeBody">
       <div class="backup-nag hh-card" id="backupNag" hidden>
         <p id="backupNagText"></p>
         <button class="hh-btn" type="button" id="backupNagBtn">Back up now</button>
       </div>
+      <section class="pinned" id="pinned" hidden aria-labelledby="pinnedTitle">
+        <h2 class="section-title" id="pinnedTitle">★ Pinned</h2>
+        <ul class="pin-list" id="pinList"></ul>
+      </section>
+      <div class="panels">
+        <section class="panel hh-card" aria-labelledby="pInbox">
+          <h2 id="pInbox"><a href="#/inbox">📥 Inbox <span class="count" id="inboxCount"></span></a></h2>
+          <ul id="inboxList"></ul>
+        </section>
+        <section class="panel hh-card" aria-labelledby="pTodo">
+          <h2 id="pTodo"><a href="#/todo">✅ Top to-dos <span class="count" id="todoCount"></span></a></h2>
+          <ul id="todoList"></ul>
+        </section>
+        <section class="panel hh-card" aria-labelledby="pNews">
+          <h2 id="pNews"><a href="#/news">📰 Latest AI news</a></h2>
+          <ul id="newsList"><li class="muted">Loading…</li></ul>
+        </section>
+      </div>
+      <h2 class="section-title">Apps</h2>
       <div class="cards" id="cards"></div>
+      </div>
     </section>
 
     <!-- App frames live here; each app keeps its place when you switch away -->
@@ -99,6 +126,9 @@
   <p class="toast" id="toast" role="status" aria-live="polite"></p>
 
   <script src="apps/inbox/store.js"></script>
+  <script src="apps/todo/store.js"></script>
+  <script src="apps/vault/projects-store.js"></script>
+  <script src="pins.js"></script>
   <script src="backup.js"></script>
   <script src="hub.js"></script>
 </body>

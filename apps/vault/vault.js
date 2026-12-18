@@ -6,6 +6,10 @@
   add the field name to "filters" below.
 */
 const P = window.HHProjects;
+const PINS = window.HHPins;
+const GH_USER = "bystander1995";
+// Repos never shown in the Apps tab: the hub itself, and the padel app (CLAUDE.md asks for it to be left out).
+const HIDDEN_REPOS = (name) => name === "harrys-house" || /padel/i.test(name);
 let editing = null;   // id of the project being edited
 
 const LISTS = {
@@ -17,13 +21,26 @@ const LISTS = {
     intro: projectsIntro,
     introAlways: true,
     empty: "No projects yet. Create one above, or tap “→ Project” on a project idea or an Inbox idea.",
+    pinKey: (p) => "project:" + p.id,
     render: (p) => projectCard(p)
+  },
+  apps: {
+    source: loadGithubApps,
+    filters: [["where", "Where"]],
+    searchKeys: ["name", "description", "where"],
+    sort: null,
+    intro: appsIntro,
+    introAlways: true,
+    empty: "No apps found yet.",
+    pinKey: (a) => (a.hubId ? "app:" + a.hubId : "gh:" + a.name),
+    render: (a) => appCard(a)
   },
   ideas: {
     file: "ideas.json",
     filters: [["tier", "Size"], ["status", "Status"], ["area", "Area"], ["cost", "Cost"], ["time", "Time"]],
     searchKeys: ["idea", "what", "area", "tier", "status"],
     sort: (a, b) => (a.n || 0) - (b.n || 0),
+    pinKey: (it) => "idea:" + it.n,
     render: (it) => card(
       [h("span", { class: "num", text: "#" + it.n + " " }), it.idea],
       null,
@@ -31,7 +48,8 @@ const LISTS = {
       h("p", { text: it.what || "" }),
       h("div", { class: "actions" },
         projectBtn(it.idea, it.what, { type: "idea", key: "idea-" + it.n, label: "Idea #" + it.n }),
-        todoBtn("Start: " + it.idea, { type: "idea", key: "idea-" + it.n, label: "Idea #" + it.n }))
+        todoBtn("Start: " + it.idea, { type: "idea", key: "idea-" + it.n, label: "Idea #" + it.n }),
+        pinBtn({ key: "idea:" + it.n, label: it.idea, kind: "Project idea", vault: { tab: "ideas", q: it.idea } }))
     )
   },
   toolkit: {
@@ -39,6 +57,7 @@ const LISTS = {
     filters: [["category", "Category"], ["priority", "Priority"], ["cost", "Cost"], ["setup", "Setup"]],
     searchKeys: ["tool", "category", "usedFor", "what", "why", "watch"],
     sort: null,
+    pinKey: (it) => "tool:" + it.tool,
     render: (it) => card(
       [it.tool],
       it.link,
@@ -52,7 +71,9 @@ const LISTS = {
           h("dt", { text: "Setup" }), h("dd", { text: it.setup || "" }),
           h("dt", { text: "Why I'd use it" }), h("dd", { text: it.why || "" }),
           h("dt", { text: "Watch out for" }), h("dd", { text: it.watch || "" }))),
-      todoBtn("Try " + it.tool, { type: "tool", key: "tool-" + it.tool, label: "Toolkit: " + it.tool, link: it.link })
+      h("div", { class: "actions" },
+        todoBtn("Try " + it.tool, { type: "tool", key: "tool-" + it.tool, label: "Toolkit: " + it.tool, link: it.link }),
+        pinBtn({ key: "tool:" + it.tool, label: it.tool, kind: "Tool", vault: { tab: "toolkit", q: it.tool } }))
     )
   },
   upgrades: {
@@ -131,6 +152,82 @@ function todoBtn(text, from) {
   });
   return b;
 }
+// ☆ / ★ button: pins something to the top of its list and to the hub's home screen.
+function pinBtn(pin) {
+  if (!PINS) return null;
+  const b = h("button", { class: "todo-btn pin", type: "button" });
+  const set = (on) => {
+    b.textContent = on ? "★ Pinned" : "☆ Pin";
+    b.setAttribute("aria-pressed", String(on));
+    b.setAttribute("aria-label", (on ? "Unpin " : "Pin ") + pin.label);
+  };
+  set(PINS.has(pin.key));
+  b.addEventListener("click", () => {
+    const on = PINS.toggle(pin);
+    toast(on ? "Pinned to the top and to your home screen." : "Unpinned.");
+    draw();
+  });
+  return b;
+}
+
+// ---- Apps tab: finds my GitHub Pages apps by itself ----
+const APPS_CACHE = "hhcache.apps";        // not "hh." so it isn't put in backups
+const APPS_FRESH_MS = 60 * 60 * 1000;     // ask GitHub at most once an hour
+
+async function loadGithubApps() {
+  let cached = null;
+  try { cached = JSON.parse(localStorage.getItem(APPS_CACHE) || "null"); } catch (e) { /* ignore */ }
+  let repos = cached && Array.isArray(cached.repos) ? cached.repos : null;
+  extras.apps = { checkedAt: cached && cached.at };
+  if (!repos || Date.now() - (cached.at || 0) > APPS_FRESH_MS) {
+    try {
+      const r = await fetch("https://api.github.com/users/" + GH_USER + "/repos?per_page=100&sort=pushed");
+      if (!r.ok) throw new Error("GitHub said " + r.status);
+      const list = await r.json();
+      repos = list.map((x) => ({ name: x.name, description: x.description, homepage: x.homepage, html_url: x.html_url,
+        has_pages: x.has_pages, fork: x.fork, archived: x.archived, private: x.private, pushed_at: x.pushed_at }));
+      localStorage.setItem(APPS_CACHE, JSON.stringify({ at: Date.now(), repos }));
+      extras.apps = { checkedAt: Date.now() };
+    } catch (e) {
+      extras.apps.error = repos ? "Couldn't reach GitHub, so this is the list from last time." : "Couldn't reach GitHub. Check your signal and try again.";
+    }
+  }
+  let hub = [];
+  try { hub = ((await (await fetch("../../apps.json", { cache: "no-cache" })).json()).apps || []); } catch (e) { /* ignore */ }
+  return (repos || [])
+    .filter((x) => x && typeof x.name === "string" && x.has_pages && !x.fork && !x.private && !x.archived && !HIDDEN_REPOS(x.name))
+    .map((x) => {
+      const url = /^https:\/\//i.test(x.homepage || "") ? x.homepage : "https://" + GH_USER + ".github.io/" + x.name + "/";
+      const inHub = hub.find((a) => typeof a.url === "string" && a.url.replace(/\/$/, "") === url.replace(/\/$/, ""));
+      return { name: x.name, description: x.description || "", url, repo: safeUrl(x.html_url), updated: x.pushed_at,
+        where: inHub ? "In the hub" : "Not in the hub yet", hubId: inHub ? inHub.id : "" };
+    });
+}
+
+function appsIntro(j) {
+  const when = j.checkedAt ? new Date(j.checkedAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+  return h("section", { class: "intro hh-card" },
+    h("h2", { text: "My apps on GitHub" }),
+    h("p", { class: "muted", text: "Every app I publish with GitHub Pages shows up here by itself. To put one in the hub's menu too, add it to apps.json." }),
+    j.error ? h("p", { class: "error", text: j.error }) : null,
+    when ? h("p", { class: "muted", text: "Last checked " + when + "." }) : null);
+}
+
+function appCard(a) {
+  const updated = a.updated && !isNaN(new Date(a.updated)) ? "Updated " + new Date(a.updated).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
+  const open = a.hubId
+    ? h("a", { class: "todo-btn", href: "../../#/" + a.hubId, target: "_top", text: "Open in hub" })
+    : h("a", { class: "todo-btn", href: a.url, target: "_blank", rel: "noopener noreferrer", text: "Open ↗" });
+  return card([a.name], a.url, [a.where],
+    a.description ? h("p", { text: a.description }) : null,
+    updated ? h("p", { class: "from", text: updated }) : null,
+    h("div", { class: "actions" },
+      open,
+      a.repo ? h("a", { class: "todo-btn", href: a.repo, target: "_blank", rel: "noopener noreferrer", text: "Code ↗" }) : null,
+      pinBtn(a.hubId ? { key: "app:" + a.hubId, label: a.name, kind: "App", hub: a.hubId }
+                     : { key: "gh:" + a.name, label: a.name, kind: "GitHub app", url: a.url })));
+}
+
 // "→ Project" button: turns a project idea into one of my projects.
 function projectBtn(name, notes, from) {
   const b = h("button", { class: "todo-btn", type: "button" });
@@ -197,6 +294,7 @@ function projectCard(p) {
     h("div", { class: "actions" },
       h("label", { class: "status" }, "Status ", status),
       todoBtn("Project: " + p.name, { type: "project", key: "project-" + p.id, label: "Project: " + p.name }),
+      pinBtn({ key: "project:" + p.id, label: p.name, kind: "Project", vault: { tab: "projects", q: p.name } }),
       edit, del)
   ].filter(Boolean));
   return el;
@@ -211,7 +309,7 @@ function toast(msg) {
 }
 
 async function load(name) {
-  if (LISTS[name].source) { data[name] = LISTS[name].source(); extras[name] = {}; return data[name]; }
+  if (LISTS[name].source) { if (name !== "apps") extras[name] = {}; data[name] = await LISTS[name].source(); return data[name]; }
   if (data[name]) return data[name];
   try {
     const r = await fetch(LISTS[name].file, { cache: "no-cache" });
@@ -250,6 +348,11 @@ function draw() {
     return cfg.searchKeys.some((k) => String(it[k] || "").toLowerCase().includes(q));
   });
   if (cfg.sort) shown = shown.slice().sort(cfg.sort);
+  // Pinned things go to the top.
+  if (cfg.pinKey && PINS) {
+    const pinned = new Set(PINS.list().map((p) => p.key));
+    shown = shown.filter((it) => pinned.has(cfg.pinKey(it))).concat(shown.filter((it) => !pinned.has(cfg.pinKey(it))));
+  }
   const main = $("#list");
   main.replaceChildren();
   const filtering = q || Object.values(state.f).some(Boolean);
@@ -276,6 +379,18 @@ function refresh() {
   draw();
 }
 if (P) P.onChange(refresh);
+if (PINS) PINS.onChange(() => draw());
+
+// Lets the hub's search box open a tab with a search filled in.
+window.HHVault = {
+  async open(tab, q) {
+    if (!LISTS[tab]) return;
+    await show(tab);
+    state.q = q || "";
+    $("#q").value = state.q;
+    draw();
+  }
+};
 
 document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => show(b.dataset.list)));
 $("#q").addEventListener("input", (e) => { state.q = e.target.value; draw(); });

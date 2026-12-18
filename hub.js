@@ -24,7 +24,7 @@ function h(tag, props, ...kids) {
     else if (k === "text") e.textContent = v;
     else e.setAttribute(k, v);
   }
-  for (const c of kids) if (c != null) e.append(c);
+  for (const c of kids.flat()) if (c != null) e.append(c);
   return e;
 }
 
@@ -55,14 +55,25 @@ function buildNav() {
 function buildCards() {
   const cards = $("#cards");
   cards.replaceChildren();
-  for (const app of APPS) {
+  const P = window.HHPins;
+  const pinned = new Set(P ? P.list().map((p) => p.key) : []);
+  const ordered = APPS.filter((a) => pinned.has("app:" + a.id)).concat(APPS.filter((a) => !pinned.has("app:" + a.id)));
+  for (const app of ordered) {
     const card = h("a", { class: "app-card hh-card", href: "#/" + app.id },
       h("span", { class: "ico", "aria-hidden": "true", text: app.icon || "•" }),
       h("h2", { text: app.name }),
       h("p", { text: app.description || "" }));
     const st = STATUS[app.id];
     if (st && st.embeddable === false) card.append(h("span", { class: "warn", text: "Opens in a new tab (blocks embedding)" }));
-    cards.append(card);
+    const wrap = h("div", { class: "card-wrap" }, card);
+    if (P) {
+      const on = pinned.has("app:" + app.id);
+      const pin = h("button", { class: "card-pin", type: "button", "aria-pressed": String(on),
+        "aria-label": (on ? "Unpin " : "Pin ") + app.name, title: on ? "Unpin" : "Pin to the top", text: on ? "★" : "☆" });
+      pin.addEventListener("click", () => { P.toggle({ key: "app:" + app.id, label: app.name, kind: "App", hub: app.id }); renderHome(); });
+      wrap.append(pin);
+    }
+    cards.append(wrap);
   }
 }
 
@@ -116,6 +127,8 @@ function currentRaw() {
 function route() {
   const id = currentId();
   setNavOpen(false);
+  // Leaving home clears the search, so coming back shows the home screen again.
+  if (id !== "home" && $("#search").value) { $("#search").value = ""; runSearch(); }
   document.querySelectorAll("#navList a").forEach((a) => {
     if (a.dataset.id === id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
@@ -138,7 +151,7 @@ function route() {
     openTop.hidden = !url;
     document.title = app.name + " · Harry's House";
   } else {
-    if (id === "home") localStorage.setItem(LAST_KEY, "home");
+    if (id === "home") { localStorage.setItem(LAST_KEY, "home"); renderHome(); }
     $("#topTitle").textContent = "";
     openTop.hidden = true;
     document.title = "Harry's House";
@@ -247,6 +260,178 @@ function setupOffline() {
   }
 }
 
+// ---- Home screen: pinned favourites, Inbox, top to-dos and the latest AI news ----
+function shortText(s, max) { s = String(s || ""); return s.length > max ? s.slice(0, max - 1) + "…" : s; }
+
+// Opens the Vault on a tab with a search filled in (used by search results and pins).
+function openVault(tab, q) {
+  const app = APPS.find((a) => a.id === "vault");
+  if (!app) return;
+  location.hash = "#/vault";
+  const frame = ensureFrame(app);
+  let tries = 0;
+  (function go() {
+    const w = frame.contentWindow;
+    if (w && w.HHVault) { w.HHVault.open(tab, q); return; }
+    if (++tries < 50) setTimeout(go, 100);
+  })();
+}
+
+function pinLink(p) {
+  if (p.vault) {
+    const a = h("a", { href: "#/vault", text: p.label });
+    a.addEventListener("click", (e) => { e.preventDefault(); openVault(p.vault.tab, p.vault.q); });
+    return a;
+  }
+  if (p.hub) return h("a", { href: "#/" + p.hub, text: p.label });
+  if (p.url) return h("a", { href: p.url, target: "_blank", rel: "noopener noreferrer", text: p.label + " ↗" });
+  return h("span", { text: p.label });
+}
+
+function renderPinned() {
+  const pins = window.HHPins ? window.HHPins.list() : [];
+  $("#pinned").hidden = !pins.length;
+  const ul = $("#pinList");
+  ul.replaceChildren();
+  for (const p of pins) {
+    const un = h("button", { class: "unpin", type: "button", "aria-label": "Unpin " + p.label, title: "Unpin", text: "✕" });
+    un.addEventListener("click", () => { window.HHPins.remove(p.key); renderHome(); });
+    ul.append(h("li", { class: "hh-card" }, h("span", { class: "kind", text: p.kind || "" }), pinLink(p), un));
+  }
+}
+
+function fillList(ul, items, empty) {
+  ul.replaceChildren();
+  if (!items.length) { ul.append(h("li", { class: "muted", text: empty })); return; }
+  for (const it of items) ul.append(it);
+}
+
+function renderPanels() {
+  const inbox = window.HHInbox ? window.HHInbox.list() : [];
+  $("#inboxCount").textContent = inbox.length ? "(" + inbox.length + ")" : "";
+  fillList($("#inboxList"), inbox.slice(0, 3).map((i) => h("li", { text: shortText(i.text, 90) })),
+    "Empty. Tap Add idea to catch one.");
+
+  const open = window.HHTodo ? window.HHTodo.list().filter((t) => !t.done) : [];
+  $("#todoCount").textContent = open.length ? "(" + open.length + ")" : "";
+  fillList($("#todoList"), open.slice(0, 3).map((t) => h("li", { text: shortText(t.text, 90) })),
+    "All clear.");
+}
+
+// The News tracker's feed lives on the same site, so the hub can read it.
+const NEWS_CACHE = "hhcache.news";   // not "hh." so it isn't put in backups
+let newsLoaded = false;
+async function renderNews() {
+  const ul = $("#newsList");
+  const news = APPS.find((a) => a.id === "news");
+  const base = news && safeUrl(news.url);
+  if (!base) { fillList(ul, [], "No news app in the hub."); return; }
+  let feed = null;
+  if (!newsLoaded) {
+    try {
+      const r = await fetch(base.replace(/\/?$/, "/") + "data/feed.json", { cache: "no-cache" });
+      if (r.ok) { feed = await r.json(); newsLoaded = true; localStorage.setItem(NEWS_CACHE, JSON.stringify((feed.items || []).slice(0, 60))); }
+    } catch (e) { /* offline: use the copy from last time */ }
+  }
+  let items = feed ? feed.items || [] : [];
+  if (!feed) { try { items = JSON.parse(localStorage.getItem(NEWS_CACHE) || "[]"); } catch (e) { items = []; } }
+  items = items.filter((n) => n && typeof n.title === "string");
+  // Latest day's stories, hottest first.
+  const newest = items.reduce((m, n) => (n.date > m ? n.date : m), "");
+  const top = items.filter((n) => n.date === newest).sort((a, b) => (b.heat || 0) - (a.heat || 0)).slice(0, 3);
+  fillList(ul, top.map((n) => {
+    const url = safeUrl(n.url);
+    return h("li", {},
+      url ? h("a", { href: url, target: "_blank", rel: "noopener noreferrer", text: shortText(n.title, 100) }) : shortText(n.title, 100),
+      n.source ? h("span", { class: "muted", text: " · " + n.source }) : null);
+  }), "Couldn't load the news. Check your signal.");
+}
+
+function renderHome() {
+  renderPinned();
+  renderPanels();
+  buildCards();
+  renderNews();
+}
+
+// ---- One search box across everything ----
+let searchIndex = null;
+async function buildSearchIndex() {
+  const load = async (file) => { try { return ((await (await fetch(file, { cache: "no-cache" })).json()).items || []); } catch (e) { return []; } };
+  const [ideas, tools, upgrades] = await Promise.all([load("apps/vault/ideas.json"), load("apps/vault/toolkit.json"), load("apps/vault/upgrades.json")]);
+  return { ideas, tools, upgrades };
+}
+
+function searchAll(q) {
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const hit = (...parts) => { const hay = parts.join(" ").toLowerCase(); return words.every((w) => hay.includes(w)); };
+  const groups = [];
+  const add = (name, items, more) => { if (items.length) groups.push({ name, items, more }); };
+
+  add("Apps", APPS.filter((a) => hit(a.name, a.description)).map((a) => ({ label: a.name, sub: a.description, hub: a.id })));
+  const inbox = window.HHInbox ? window.HHInbox.list() : [];
+  add("Inbox", inbox.filter((i) => hit(i.text)).map((i) => ({ label: shortText(i.text, 100), hub: "inbox" })));
+  const todos = window.HHTodo ? window.HHTodo.list() : [];
+  add("To-do", todos.filter((t) => hit(t.text)).map((t) => ({ label: (t.done ? "✓ " : "") + shortText(t.text, 100), hub: "todo" })));
+  const projects = window.HHProjects ? window.HHProjects.list() : [];
+  add("Projects", projects.filter((p) => hit(p.name, p.notes, p.status)).map((p) => ({ label: p.name, sub: p.status, vault: { tab: "projects", q: p.name } })),
+    { tab: "projects", q });
+  if (searchIndex) {
+    add("Project ideas", searchIndex.ideas.filter((i) => hit(i.idea, i.what, i.area)).map((i) => ({ label: "#" + i.n + " " + i.idea, sub: i.what, vault: { tab: "ideas", q: i.idea } })),
+      { tab: "ideas", q });
+    add("Toolkit", searchIndex.tools.filter((t) => hit(t.tool, t.category, t.what, t.usedFor)).map((t) => ({ label: t.tool, sub: t.what, vault: { tab: "toolkit", q: t.tool } })),
+      { tab: "toolkit", q });
+    add("Hub upgrades", searchIndex.upgrades.filter((u) => hit(u.title, u.what, u.note, u.section, u.sprint, u.status)).map((u) => ({ label: (u.n ? "#" + u.n + " " : "") + u.title, sub: u.status, vault: { tab: "upgrades", q: u.title } })),
+      { tab: "upgrades", q });
+  }
+  return groups;
+}
+
+function resultLink(r) {
+  const kids = [h("span", { class: "r-label", text: r.label }), r.sub ? h("span", { class: "r-sub", text: shortText(r.sub, 90) }) : null];
+  if (r.vault) {
+    const a = h("a", { href: "#/vault" }, ...kids);
+    a.addEventListener("click", (e) => { e.preventDefault(); openVault(r.vault.tab, r.vault.q); });
+    return a;
+  }
+  return h("a", { href: "#/" + r.hub }, ...kids);
+}
+
+async function runSearch() {
+  const q = $("#search").value.trim();
+  const box = $("#results");
+  $("#homeBody").hidden = !!q;
+  box.hidden = !q;
+  if (!q) return;
+  if (!searchIndex) searchIndex = await buildSearchIndex();
+  if ($("#search").value.trim() !== q) return;   // they kept typing
+  const groups = searchAll(q);
+  box.replaceChildren();
+  if (!groups.length) { box.append(h("p", { class: "muted", text: "Nothing found for “" + q + "”." })); return; }
+  const MAX = 5;
+  for (const g of groups) {
+    const ul = h("ul", {}, g.items.slice(0, MAX).map((r) => h("li", {}, resultLink(r))));
+    const sec = h("section", { class: "r-group hh-card" }, h("h2", { text: g.name + " (" + g.items.length + ")" }), ul);
+    if (g.items.length > MAX && g.more) {
+      const more = h("a", { class: "r-more", href: "#/vault", text: "See all " + g.items.length + " in the Vault →" });
+      more.addEventListener("click", (e) => { e.preventDefault(); openVault(g.more.tab, g.more.q); });
+      sec.append(more);
+    }
+    box.append(sec);
+  }
+}
+
+function setupHome() {
+  $("#searchForm").addEventListener("submit", (e) => e.preventDefault());
+  $("#search").addEventListener("input", runSearch);
+  $("#search").addEventListener("keydown", (e) => { if (e.key === "Escape") { $("#search").value = ""; runSearch(); } });
+  $("#searchTop").addEventListener("click", () => setTimeout(() => $("#search").focus(), 50));
+  // Keep the home screen up to date when an app changes something.
+  window.addEventListener("storage", (e) => {
+    if (e.key && e.key.startsWith("hh.") && currentId() === "home") { renderPinned(); renderPanels(); buildCards(); }
+  });
+}
+
 async function start() {
   const reg = await loadJson("apps.json", { apps: [] });
   APPS = (reg.apps || []).filter((a) => a && /^[a-z0-9-]+$/.test(a.id) && safeUrl(a.url));
@@ -254,7 +439,7 @@ async function start() {
   STATUS = status.apps || {};
 
   buildNav();
-  buildCards();
+  setupHome();
   setupAddIdea();
   setupBackup();
   setupOffline();

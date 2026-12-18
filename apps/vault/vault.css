@@ -82,3 +82,9 @@ main.wrap { padding-top: 16px; padding-bottom: 120px; display: grid; gap: 12px; 
 .todo-btn.danger { border-color: #9B2C2C; color: #9B2C2C; }
 .todo-btn.danger:hover { background: #FBE4E4; }
 .hh-pill[data-v="Paused"] { background: #FFF2D6; color: #8A5A00; }
+
+/* Pins and the Apps tab */
+a.todo-btn { display: inline-flex; align-items: center; text-decoration: none; }
+.todo-btn.pin[aria-pressed="true"] { background: var(--hh-blue); color: #fff; }
+.intro .error { color: #9B2C2C; font-weight: 600; }
+.hh-pill[data-v="In the hub"] { background: #E3F4E8; color: #1E6B37; }

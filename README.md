@@ -24,9 +24,10 @@ free on GitHub Pages.
 | `index.html`, `hub.css`, `hub.js` | The hub shell |
 | `apps.json` | **The app list.** Add an app here. |
 | `backup.js` | One **Backup & restore** for everything the hub saves on a device |
+| `pins.js` | Pinned favourites (☆), shown at the top of the home screen and of each Vault list |
 | `sw.js` | Keeps a copy of the hub on the phone so it opens with no signal |
 | `house.css` | Shared colours and styles any app can use (see below) |
-| `apps/vault/` | The Vault app (projects, project ideas, toolkit and hub upgrades), kept inside this repo for now. It used to be called Lists |
+| `apps/vault/` | The Vault app (projects, my GitHub apps, project ideas, toolkit and hub upgrades), kept inside this repo for now. It used to be called Lists |
 | `apps/vault/projects-store.js` | Saves my projects (on each device for now). The Inbox uses it too |
 | `apps/vault/ideas.json`, `apps/vault/toolkit.json`, `apps/vault/upgrades.json` | The Vault's data. Edit freely. |
 | `apps/inbox/` | The Inbox: every new idea lands here, unsorted. `store.js` saves them, and the hub's big **Add idea** button uses it too |
@@ -98,6 +99,16 @@ and the ready-made classes `hh-card`, `hh-btn`, `hh-input`, `hh-pill` and `hh-st
 `apps/vault/ideas.json`, `apps/vault/toolkit.json` and `apps/vault/upgrades.json` hold the data, one `{ … }`
 per row. Edit them on GitHub like `apps.json`. To change an idea's status, change
 its `"status"` to `Not started`, `Exploring`, `In progress`, `Done` or `Dropped`.
+
+## The home screen
+
+One search box finds anything in the hub (apps, Inbox, to-dos, projects, ideas,
+tools and upgrades). Below it: pinned favourites, the newest Inbox ideas, the top
+to-dos and the latest AI news from the News tracker. Tap ☆ on any app card or
+Vault item to pin it.
+
+The Vault's **Apps** tab finds every app published with GitHub Pages by itself
+(it leaves out this hub and the padel app). It asks GitHub at most once an hour.
 
 ## Projects
 
