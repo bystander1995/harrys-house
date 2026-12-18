@@ -32,6 +32,7 @@
       <li><a href="#/" data-id="home"><span class="ico" aria-hidden="true">🏠</span>Home</a></li>
     </ul>
     <button class="side-btn" id="backupOpen" type="button" aria-haspopup="dialog"><span class="ico" aria-hidden="true">💾</span>Backup &amp; restore</button>
+    <button class="side-btn" id="syncOpen" type="button" aria-haspopup="dialog"><span class="ico" aria-hidden="true">🔄</span>Sync <span class="sync-dot" id="syncDot" aria-hidden="true"></span></button>
     <p class="sidebar-foot">Add an app: one entry in <code>apps.json</code>.</p>
   </nav>
   <div class="scrim" id="scrim" hidden></div>
@@ -125,6 +126,32 @@
     <p class="sheet-hint" id="backupStatus" role="status" aria-live="polite"></p>
   </dialog>
 
+  <dialog class="idea-sheet hh-card" id="syncSheet" aria-labelledby="syncTitle">
+    <h2 id="syncTitle">Sync between devices</h2>
+    <p class="sheet-hint">Keeps your to-dos, Inbox, projects and pins the same on your phone and computer,
+      using your own free Cloudflare Worker. It's off until you connect it, and the hub works the same either way.</p>
+    <p class="sync-status" id="syncState" role="status" aria-live="polite"></p>
+    <form id="syncForm" class="sync-form">
+      <label for="syncUrl">Worker address</label>
+      <input id="syncUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://harrys-house-sync.yourname.workers.dev">
+      <label for="syncKey">Sync code</label>
+      <div class="sync-key-row">
+        <input id="syncKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your sync code">
+        <button class="hh-btn ghost small" type="button" id="syncShow">Show</button>
+      </div>
+      <p class="sheet-hint">First time? Tap “Make a new sync code”, copy it into Cloudflare as the SYNC_KEY secret,
+        then use the same code on your other devices. Treat it like a password: don't post it anywhere.</p>
+      <div class="sheet-btns stack">
+        <button class="hh-btn" type="submit" id="syncConnect">Connect</button>
+        <button class="hh-btn ghost" type="button" id="syncMake">Make a new sync code</button>
+        <button class="hh-btn ghost" type="button" id="syncNow" hidden>Sync now</button>
+        <button class="hh-btn ghost" type="button" id="syncOff" hidden>Disconnect this device</button>
+        <button class="hh-btn ghost" type="button" id="syncClose">Close</button>
+      </div>
+    </form>
+    <p class="sheet-hint">Step-by-step set-up: <a href="https://github.com/bystander1995/harrys-house/blob/main/docs/CLOUDFLARE-SETUP.md" target="_blank" rel="noopener">Cloudflare set-up guide</a></p>
+  </dialog>
+
   <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastText"></span><button type="button" id="toastUndo" hidden>Undo</button></div>
 
   <script src="apps/inbox/store.js"></script>
@@ -134,6 +161,7 @@
   <script src="apps/inbox/sorter.js"></script>
   <script src="apps/inbox/capture.js"></script>
   <script src="backup.js"></script>
+  <script src="sync.js"></script>
   <script src="hub.js"></script>
 </body>
 </html>

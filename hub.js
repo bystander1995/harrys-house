@@ -197,7 +197,8 @@ function setupAddIdea() {
     text.value = "";
     sheet.close();
     if (currentId() === "home") renderHome();
-    toast(r ? r.summary : "Saved to Inbox", r ? () => { r.undo(); if (currentId() === "home") renderHome(); } : null);
+    toast(r ? r.summary : "Saved to Inbox", r ? () => { r.undo(); if (currentId() === "home") renderHome(); syncSoon(); } : null);
+    syncSoon();
   });
 }
 
@@ -259,6 +260,75 @@ function setupBackup() {
   // Keep the reminder up to date if things change in an app.
   window.addEventListener("storage", updateBackupInfo);
   updateBackupInfo();
+}
+
+// ---- Sync between devices (sync.js). Off until connected. ----
+function syncSoon() { if (window.HHSync) window.HHSync.soon(); }
+function setupSync() {
+  const S = window.HHSync, sheet = $("#syncSheet");
+  if (!S || typeof sheet.showModal !== "function") { $("#syncOpen").hidden = true; return; }
+
+  const show = () => {
+    const st = S.status(), on = S.connected();
+    const last = S.lastSynced();
+    let msg = on ? st.msg : "Not connected. Everything stays on this device, like now.";
+    if (on && st.state === "ok" && last) msg = "Synced " + when(new Date(last)) + ".";
+    $("#syncState").textContent = msg;
+    $("#syncState").dataset.state = on ? st.state : "off";
+    $("#syncDot").dataset.state = on ? st.state : "off";
+    $("#syncNow").hidden = !on;
+    $("#syncOff").hidden = !on;
+    $("#syncConnect").textContent = on ? "Save and sync" : "Connect";
+    $("#syncKey").placeholder = on ? "Saved (paste a new one to change it)" : "Paste your sync code";
+  };
+  S.onStatus(show);
+
+  $("#syncOpen").addEventListener("click", () => {
+    setNavOpen(false);
+    $("#syncUrl").value = S.url();
+    $("#syncKey").value = "";
+    $("#syncKey").type = "password";
+    $("#syncShow").textContent = "Show";
+    show();
+    sheet.showModal();
+  });
+  $("#syncClose").addEventListener("click", () => sheet.close());
+  sheet.addEventListener("click", (e) => { if (e.target === sheet) sheet.close(); });
+  $("#syncShow").addEventListener("click", () => {
+    const k = $("#syncKey");
+    k.type = k.type === "password" ? "text" : "password";
+    $("#syncShow").textContent = k.type === "password" ? "Show" : "Hide";
+  });
+  $("#syncMake").addEventListener("click", async () => {
+    if (S.connected() && !confirm("Make a new code? You'd also need to change SYNC_KEY in Cloudflare and on your other devices.")) return;
+    const code = S.makeCode();
+    $("#syncKey").value = code;
+    $("#syncKey").type = "text";
+    $("#syncShow").textContent = "Hide";
+    let copied = false;
+    try { await navigator.clipboard.writeText(code); copied = true; } catch (e) { /* not allowed */ }
+    $("#syncState").textContent = copied ? "New code made and copied. Paste it into Cloudflare as SYNC_KEY." :
+      "New code made. Copy it and paste it into Cloudflare as SYNC_KEY.";
+  });
+  $("#syncForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const key = $("#syncKey").value.trim() || (S.connected() ? localStorage.getItem("hhsync.key") : "");
+    try { await S.connect($("#syncUrl").value, key); }
+    catch (err) { $("#syncState").textContent = err.message; $("#syncState").dataset.state = "error"; return; }
+    if (S.status().state === "ok") { $("#syncKey").value = ""; toast("Sync is on for this device"); }
+  });
+  $("#syncNow").addEventListener("click", () => S.syncNow());
+  $("#syncOff").addEventListener("click", () => {
+    if (!confirm("Stop syncing on this device? Everything already here stays here.")) return;
+    S.disconnect();
+    $("#syncKey").value = "";
+    toast("Sync is off for this device");
+  });
+
+  // Refresh the home screen when synced changes arrive.
+  window.addEventListener("hh-synced", () => { if (currentId() === "home") { renderPinned(); renderPanels(); buildCards(); } });
+  show();
+  S.start();
 }
 
 // ---- Works with no signal: a small helper (sw.js) keeps a copy of the hub ----
@@ -503,7 +573,10 @@ async function start() {
   setupHome();
   setupAddIdea();
   setupBackup();
+  setupSync();
   setupOffline();
+  // Add any new starter to-dos (like the Cloudflare set-up task) so they show on the home screen.
+  if (window.HHTodo) window.HHTodo.seed("apps/todo/starter.json").then(() => { if (currentId() === "home") renderPanels(); });
 
   $("#menuBtn").addEventListener("click", () => setNavOpen(!document.body.classList.contains("nav-open")));
   $("#scrim").addEventListener("click", () => setNavOpen(false));

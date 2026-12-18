@@ -16,8 +16,9 @@ The owner is a beginner and this repository is **public**.
 - Put text from data files into the page with `textContent`, never `innerHTML`, and only link to `https://` URLs.
 
 ## Cost and secrets
-- Free only: GitHub Pages and GitHub Actions.
-- Never put passwords, tokens or API keys in the repo.
+- Free only: GitHub Pages, GitHub Actions, and Cloudflare's free plan (Workers and KV, used for sync; Harry OK'd this for Sprint 2).
+- Never put passwords, tokens or API keys in the repo. The sync code lives only in Cloudflare (as the `SYNC_KEY` secret) and on each device.
+- Sync (`sync.js` + `cloudflare/worker.js`) is off until Harry connects it. The hub must keep working without it.
 
 ## Working with the owner
 - Explain changes in plain English and say how to check them on the phone.

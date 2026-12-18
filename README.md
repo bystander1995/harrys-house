@@ -24,6 +24,8 @@ free on GitHub Pages.
 | `index.html`, `hub.css`, `hub.js` | The hub shell |
 | `apps.json` | **The app list.** Add an app here. |
 | `backup.js` | One **Backup & restore** for everything the hub saves on a device |
+| `sync.js` | **🔄 Sync** between devices. Off until connected |
+| `cloudflare/worker.js` | The tiny sync server you paste into Cloudflare (see `docs/CLOUDFLARE-SETUP.md`) |
 | `pins.js` | Pinned favourites (☆), shown at the top of the home screen and of each Vault list |
 | `sw.js` | Keeps a copy of the hub on the phone so it opens with no signal |
 | `house.css` | Shared colours and styles any app can use (see below) |
@@ -32,7 +34,7 @@ free on GitHub Pages.
 | `apps/vault/ideas.json`, `apps/vault/toolkit.json`, `apps/vault/upgrades.json` | The Vault's data. Edit freely. |
 | `apps/inbox/` | The Inbox: every new idea lands here, unsorted. `store.js` saves them, and the hub's big **Add idea** button uses it too |
 | `apps/inbox/sorter.js`, `apps/inbox/capture.js` | The sorting rules (no AI): short titles, "to-do …" / "project …" commands, splitting a ramble, and answering questions in search |
-| `apps/todo/` | The To-do app. `store.js` saves tasks; `starter.json` holds tasks added on first open |
+| `apps/todo/` | The To-do app. `store.js` saves tasks; `starter.json` holds tasks added once on each device (new ones show up even on devices that already have a list) |
 | `scripts/check-embeds.js` | Checks that each app allows being shown inside the hub |
 | `embed-status.json` | Results of that check (written automatically) |
 | `.github/workflows/check-embeds.yml` | Runs the check weekly and when `apps.json` changes |
@@ -130,7 +132,7 @@ rough. The AI options to review are #42 to #44 in Vault → Hub upgrades.
 In the **Vault**, the **Projects** tab lists my projects. Create one there, tap
 **→ Project** on any project idea, or tap **→ Project** on an Inbox idea. Each
 project has a status, notes, Edit, Delete and **+ To-do**. Like the to-do list,
-projects are saved on each device until sync is set up.
+projects are saved on each device, or on every device once sync is connected.
 
 ## The to-do list
 
@@ -138,12 +140,23 @@ Add tasks in **To-do**, or tap **+ To-do** on any idea, tool or upgrade in the *
 it over (it remembers where it came from). Tick tasks off, edit them with ✎ and
 reorder them with the arrows.
 
-For now the list and the Inbox are saved **on each device** (in the browser). To
-back up everything, or copy it to another device, open the menu and tap
-**💾 Backup & restore**, tap **Back up everything**, then **Restore from a backup
-file** on the other device. The home page reminds you if you haven't backed up
-for a week. Syncing across devices comes with the
-Cloudflare task that's already on the list.
+The list and the Inbox are saved **on each device** (in the browser), unless sync
+is connected (below). To back up everything, or copy it to another device, open
+the menu and tap **💾 Backup & restore**, tap **Back up everything**, then
+**Restore from a backup file** on the other device. The home page reminds you if
+you haven't backed up for a week.
+
+## Sync between devices (optional)
+
+Open the menu and tap **🔄 Sync**. Once connected, to-dos, Inbox ideas, projects
+and pins stay the same on the phone and the computer. It uses a tiny free server
+of your own on Cloudflare (`cloudflare/worker.js`). It's **off until you connect
+it**, and the hub works the same without it. Set-up steps:
+[docs/CLOUDFLARE-SETUP.md](docs/CLOUDFLARE-SETUP.md).
+
+The Worker address and sync code are saved on each device only (never in a
+backup file or this repo). If both devices change the same thing, the newest
+change wins.
 
 ## Running it on your computer
 
@@ -154,7 +167,7 @@ python3 -m http.server 8000
 # then open http://localhost:8000
 ```
 
-Run the tests with `node --test scripts/*.test.js`.
+Run the tests with `node --test scripts/*.test.*`.
 
 ## Deploying (one-time setup)
 
