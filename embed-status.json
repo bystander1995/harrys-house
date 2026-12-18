@@ -1,9 +1,13 @@
 {
-  "checkedAt": "2026-12-18T15:19:19.570Z",
+  "checkedAt": "2026-12-18T15:21:10.878Z",
   "hubOrigin": "https://bystander1995.github.io",
   "apps": {
     "news": {
       "embeddable": true
+    },
+    "todo": {
+      "embeddable": true,
+      "note": "Part of the hub itself."
     },
     "lists": {
       "embeddable": true,
