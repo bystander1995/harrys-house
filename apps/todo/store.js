@@ -3,9 +3,8 @@
   The to-do list's storage, shared by the To-do app and the Vault app
   (so "Add to to-do" on an idea or tool lands in the same list).
 
-  For now the list is saved in this browser (localStorage), so each device has
-  its own list. Use Backup / Restore in the To-do app to move it between devices.
-  Syncing across devices comes with the Cloudflare set-up task.
+  The list is saved in this browser (localStorage). Each device has its own
+  list unless Sync is connected (sync.js), which keeps them the same.
 */
 (function () {
   const KEY = "hh.todos";
@@ -75,22 +74,32 @@
       write(items.filter((t) => t && typeof t.text === "string" && typeof t.id === "string"));
     },
 
-    // Adds the starter tasks from starter.json once per device.
+    // Adds starter tasks from starter.json. Each one is added once per device,
+    // so a new starter task still shows up on a device that already has the list.
     async seed(url) {
-      if (localStorage.getItem(SEEDED_KEY)) return;
       try {
         const r = await fetch(url, { cache: "no-cache" });
         const j = await r.json();
+        // Read what's already here only after the download, so two apps seeding at once don't both add.
+        let done = [];
+        const saved = localStorage.getItem(SEEDED_KEY);
+        if (saved === "1") done = ["cloudflare"];             // devices set up before this change
+        else { try { const v = JSON.parse(saved || "[]"); if (Array.isArray(v)) done = v; } catch (e) { /* start again */ } }
         const items = read();
+        let added = false;
         for (const s of (j.items || []).slice().reverse()) {
-          const key = "starter-" + clean(s.key, 60);
+          const k = clean(s.key, 60);
+          if (!k || done.includes(k)) continue;
+          done.push(k);
+          const key = "starter-" + k;
           if (!items.some((i) => i.from && i.from.key === key)) {
             items.unshift({ id: newId(), text: clean(s.text, 300), done: false, createdAt: new Date().toISOString(), doneAt: null,
               from: { type: "starter", key, label: clean(s.label || "Starter", 80), link: "" } });
+            added = true;
           }
         }
-        write(items);
-        localStorage.setItem(SEEDED_KEY, "1");
+        if (added) write(items);
+        localStorage.setItem(SEEDED_KEY, JSON.stringify(done));
       } catch (e) { /* try again next time */ }
     },
 

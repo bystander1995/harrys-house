@@ -20,6 +20,7 @@
     </button>
     <a class="brand" href="#/">Harry's <b>House</b></a>
     <span class="topbar-title" id="topTitle"></span>
+    <a class="top-open" id="searchTop" href="#/" aria-label="Search everything">🔍</a>
     <a class="top-open" id="openNewTop" href="#" target="_blank" rel="noopener" aria-label="Open this app in a new tab" hidden>↗</a>
   </header>
 
@@ -30,6 +31,8 @@
     <ul class="nav-list" id="navList">
       <li><a href="#/" data-id="home"><span class="ico" aria-hidden="true">🏠</span>Home</a></li>
     </ul>
+    <button class="side-btn" id="backupOpen" type="button" aria-haspopup="dialog"><span class="ico" aria-hidden="true">💾</span>Backup &amp; restore</button>
+    <button class="side-btn" id="syncOpen" type="button" aria-haspopup="dialog"><span class="ico" aria-hidden="true">🔄</span>Sync <span class="sync-dot" id="syncDot" aria-hidden="true"></span></button>
     <p class="sidebar-foot">Add an app: one entry in <code>apps.json</code>.</p>
   </nav>
   <div class="scrim" id="scrim" hidden></div>
@@ -41,7 +44,38 @@
         <h1>Welcome home, Harry</h1>
         <p>Everything I'm building, in one place.</p>
       </div>
+      <form class="search" role="search" id="searchForm">
+        <label for="search" class="sr">Search everything</label>
+        <input class="hh-input" id="search" type="search" placeholder="🔍 Search, or ask “what was that synth idea?”" autocomplete="off">
+        <button class="mic" id="micBtn" type="button" aria-label="Ask out loud" title="Ask out loud" hidden>🎤</button>
+      </form>
+      <div class="results" id="results" hidden aria-live="polite"></div>
+      <div id="homeBody">
+      <div class="backup-nag hh-card" id="backupNag" hidden>
+        <p id="backupNagText"></p>
+        <button class="hh-btn" type="button" id="backupNagBtn">Back up now</button>
+      </div>
+      <section class="pinned" id="pinned" hidden aria-labelledby="pinnedTitle">
+        <h2 class="section-title" id="pinnedTitle">★ Pinned</h2>
+        <ul class="pin-list" id="pinList"></ul>
+      </section>
+      <div class="panels">
+        <section class="panel hh-card" aria-labelledby="pInbox">
+          <h2 id="pInbox"><a href="#/inbox">📥 Inbox <span class="count" id="inboxCount"></span></a></h2>
+          <ul id="inboxList"></ul>
+        </section>
+        <section class="panel hh-card" aria-labelledby="pTodo">
+          <h2 id="pTodo"><a href="#/todo">✅ Top to-dos <span class="count" id="todoCount"></span></a></h2>
+          <ul id="todoList"></ul>
+        </section>
+        <section class="panel hh-card" aria-labelledby="pNews">
+          <h2 id="pNews"><a href="#/news">📰 Latest AI news</a></h2>
+          <ul id="newsList"><li class="muted">Loading…</li></ul>
+        </section>
+      </div>
+      <h2 class="section-title">Apps</h2>
       <div class="cards" id="cards"></div>
+      </div>
     </section>
 
     <!-- App frames live here; each app keeps its place when you switch away -->
@@ -69,7 +103,8 @@
       <h2 id="ideaSheetTitle">New idea</h2>
       <label for="ideaText" class="sr">Your idea</label>
       <textarea class="hh-input" id="ideaText" rows="4" maxlength="2000" placeholder="What's the idea?"></textarea>
-      <p class="sheet-hint">It goes straight to your Inbox. Sort it later.</p>
+      <p class="sheet-hint">It goes straight to your Inbox. Sort it later.<br>
+        Tip: start with “to-do” or “project” to file it there. Several things at once? Put “and also” between them.</p>
       <div class="sheet-btns">
         <button class="hh-btn ghost" type="button" id="ideaCancel">Cancel</button>
         <button class="hh-btn" type="submit">Save to Inbox</button>
@@ -77,9 +112,56 @@
     </form>
   </dialog>
 
-  <p class="toast" id="toast" role="status" aria-live="polite"></p>
+  <dialog class="idea-sheet hh-card" id="backupSheet" aria-labelledby="backupTitle">
+    <h2 id="backupTitle">Backup &amp; restore</h2>
+    <p class="sheet-hint">Everything in the hub (to-dos, Inbox, projects and settings) is saved on this device only.
+      A backup is one small file. Keep it somewhere safe, like Google Drive, or use it to copy everything to another device.</p>
+    <p class="sheet-hint" id="lastBackup"></p>
+    <div class="sheet-btns stack">
+      <button class="hh-btn" type="button" id="backupDo">Back up everything (download)</button>
+      <label class="hh-btn ghost" for="restoreFile">Restore from a backup file</label>
+      <input id="restoreFile" type="file" accept="application/json,.json" hidden>
+      <button class="hh-btn ghost" type="button" id="backupClose">Close</button>
+    </div>
+    <p class="sheet-hint" id="backupStatus" role="status" aria-live="polite"></p>
+  </dialog>
+
+  <dialog class="idea-sheet hh-card" id="syncSheet" aria-labelledby="syncTitle">
+    <h2 id="syncTitle">Sync between devices</h2>
+    <p class="sheet-hint">Keeps your to-dos, Inbox, projects and pins the same on your phone and computer,
+      using your own free Cloudflare Worker. It's off until you connect it, and the hub works the same either way.</p>
+    <p class="sync-status" id="syncState" role="status" aria-live="polite"></p>
+    <form id="syncForm" class="sync-form">
+      <label for="syncUrl">Worker address</label>
+      <input id="syncUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://harrys-house-sync.yourname.workers.dev">
+      <label for="syncKey">Sync code</label>
+      <div class="sync-key-row">
+        <input id="syncKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your sync code">
+        <button class="hh-btn ghost small" type="button" id="syncShow">Show</button>
+      </div>
+      <p class="sheet-hint">First time? Tap “Make a new sync code”, copy it into Cloudflare as the SYNC_KEY secret,
+        then use the same code on your other devices. Treat it like a password: don't post it anywhere.</p>
+      <div class="sheet-btns stack">
+        <button class="hh-btn" type="submit" id="syncConnect">Connect</button>
+        <button class="hh-btn ghost" type="button" id="syncMake">Make a new sync code</button>
+        <button class="hh-btn ghost" type="button" id="syncNow" hidden>Sync now</button>
+        <button class="hh-btn ghost" type="button" id="syncOff" hidden>Disconnect this device</button>
+        <button class="hh-btn ghost" type="button" id="syncClose">Close</button>
+      </div>
+    </form>
+    <p class="sheet-hint">Step-by-step set-up: <a href="https://github.com/bystander1995/harrys-house/blob/main/docs/CLOUDFLARE-SETUP.md" target="_blank" rel="noopener">Cloudflare set-up guide</a></p>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastText"></span><button type="button" id="toastUndo" hidden>Undo</button></div>
 
   <script src="apps/inbox/store.js"></script>
+  <script src="apps/todo/store.js"></script>
+  <script src="apps/vault/projects-store.js"></script>
+  <script src="pins.js"></script>
+  <script src="apps/inbox/sorter.js"></script>
+  <script src="apps/inbox/capture.js"></script>
+  <script src="backup.js"></script>
+  <script src="sync.js"></script>
   <script src="hub.js"></script>
 </body>
 </html>

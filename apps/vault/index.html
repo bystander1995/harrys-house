@@ -11,7 +11,9 @@
   <header class="head">
     <div class="wrap">
       <div class="tabs" role="tablist" aria-label="Which list">
-        <button type="button" role="tab" id="tab-ideas" data-list="ideas" aria-selected="true">Project ideas</button>
+        <button type="button" role="tab" id="tab-projects" data-list="projects" aria-selected="true">Projects</button>
+        <button type="button" role="tab" id="tab-apps" data-list="apps" aria-selected="false">Apps</button>
+        <button type="button" role="tab" id="tab-ideas" data-list="ideas" aria-selected="false">Project ideas</button>
         <button type="button" role="tab" id="tab-toolkit" data-list="toolkit" aria-selected="false">Toolkit</button>
         <button type="button" role="tab" id="tab-upgrades" data-list="upgrades" aria-selected="false">Hub upgrades</button>
       </div>
@@ -23,6 +25,8 @@
   <main class="wrap" id="list"></main>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
   <script src="../todo/store.js"></script>
+  <script src="projects-store.js"></script>
+  <script src="../../pins.js"></script>
   <script src="vault.js"></script>
 </body>
 </html>

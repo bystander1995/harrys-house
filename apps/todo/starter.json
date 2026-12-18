@@ -1,10 +1,10 @@
 {
-  "note": "Tasks added to the to-do list the first time it opens on a device. Each needs a unique key.",
+  "note": "Tasks added to the to-do list on each device. Each needs a unique key, and each key is added once per device (even on devices that already have a list), so add new ones with a new key.",
   "items": [
     {
-      "key": "cloudflare",
+      "key": "cloudflare-sync",
       "label": "Hub",
-      "text": "Set up Cloudflare Pages + Access: make the hub private behind an email login (and sync this to-do list across devices)"
+      "text": "Set up Cloudflare sync (about 15 mins, free): follow docs/CLOUDFLARE-SETUP.md in the harrys-house repo, then tap 🔄 Sync in the hub menu on the computer first, then the phone"
     }
   ]
 }

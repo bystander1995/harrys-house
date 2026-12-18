@@ -23,11 +23,18 @@ free on GitHub Pages.
 | --- | --- |
 | `index.html`, `hub.css`, `hub.js` | The hub shell |
 | `apps.json` | **The app list.** Add an app here. |
+| `backup.js` | One **Backup & restore** for everything the hub saves on a device |
+| `sync.js` | **🔄 Sync** between devices. Off until connected |
+| `cloudflare/worker.js` | The tiny sync server you paste into Cloudflare (see `docs/CLOUDFLARE-SETUP.md`) |
+| `pins.js` | Pinned favourites (☆), shown at the top of the home screen and of each Vault list |
+| `sw.js` | Keeps a copy of the hub on the phone so it opens with no signal |
 | `house.css` | Shared colours and styles any app can use (see below) |
-| `apps/vault/` | The Vault app (project ideas, toolkit and hub upgrades), kept inside this repo for now. It used to be called Lists |
+| `apps/vault/` | The Vault app (projects, my GitHub apps, project ideas, toolkit and hub upgrades), kept inside this repo for now. It used to be called Lists |
+| `apps/vault/projects-store.js` | Saves my projects (on each device for now). The Inbox uses it too |
 | `apps/vault/ideas.json`, `apps/vault/toolkit.json`, `apps/vault/upgrades.json` | The Vault's data. Edit freely. |
 | `apps/inbox/` | The Inbox: every new idea lands here, unsorted. `store.js` saves them, and the hub's big **Add idea** button uses it too |
-| `apps/todo/` | The To-do app. `store.js` saves tasks; `starter.json` holds tasks added on first open |
+| `apps/inbox/sorter.js`, `apps/inbox/capture.js` | The sorting rules (no AI): short titles, "to-do …" / "project …" commands, splitting a ramble, and answering questions in search |
+| `apps/todo/` | The To-do app. `store.js` saves tasks; `starter.json` holds tasks added once on each device (new ones show up even on devices that already have a list) |
 | `scripts/check-embeds.js` | Checks that each app allows being shown inside the hub |
 | `embed-status.json` | Results of that check (written automatically) |
 | `.github/workflows/check-embeds.yml` | Runs the check weekly and when `apps.json` changes |
@@ -96,16 +103,60 @@ and the ready-made classes `hh-card`, `hh-btn`, `hh-input`, `hh-pill` and `hh-st
 per row. Edit them on GitHub like `apps.json`. To change an idea's status, change
 its `"status"` to `Not started`, `Exploring`, `In progress`, `Done` or `Dropped`.
 
+## The home screen
+
+One search box finds anything in the hub (apps, Inbox, to-dos, projects, ideas,
+tools and upgrades). Below it: pinned favourites, the newest Inbox ideas, the top
+to-dos and the latest AI news from the News tracker. Tap ☆ on any app card or
+Vault item to pin it.
+
+The Vault's **Apps** tab finds every app published with GitHub Pages by itself
+(it leaves out this hub and the padel app). It asks GitHub at most once an hour.
+
+## Sorting rules (no AI)
+
+When you add an idea (with **+ Add idea** or in the Inbox):
+- Start with **“to-do”** (or “remind me to”) and it goes straight to To-do. Start
+  with **“project”** and it becomes a project. Everything else lands in the Inbox
+  with a short title.
+- Say several things at once with **“and also”**, **“oh and”**, a new line or
+  “;” between them, and each becomes its own item.
+- A message shows where it went, with **Undo**.
+
+In the search box, ask a question like “what was that synth idea?” (or tap 🎤 and
+say it) and the best matches come first. These are simple rules, so they're
+rough. The AI options to review are #42 to #44 in Vault → Hub upgrades.
+
+## Projects
+
+In the **Vault**, the **Projects** tab lists my projects. Create one there, tap
+**→ Project** on any project idea, or tap **→ Project** on an Inbox idea. Each
+project has a status, notes, Edit, Delete and **+ To-do**. Like the to-do list,
+projects are saved on each device, or on every device once sync is connected.
+
 ## The to-do list
 
 Add tasks in **To-do**, or tap **+ To-do** on any idea, tool or upgrade in the **Vault** to send
 it over (it remembers where it came from). Tick tasks off, edit them with ✎ and
 reorder them with the arrows.
 
-For now the list is saved **on each device** (in the browser). To copy it to
-another device, open **Backup, restore and tidy up**, tap **Backup**, then
-**Restore from file** on the other device. Syncing across devices comes with the
-Cloudflare task that's already on the list.
+The list and the Inbox are saved **on each device** (in the browser), unless sync
+is connected (below). To back up everything, or copy it to another device, open
+the menu and tap **💾 Backup & restore**, tap **Back up everything**, then
+**Restore from a backup file** on the other device. The home page reminds you if
+you haven't backed up for a week.
+
+## Sync between devices (optional)
+
+Open the menu and tap **🔄 Sync**. Once connected, to-dos, Inbox ideas, projects
+and pins stay the same on the phone and the computer. It uses a tiny free server
+of your own on Cloudflare (`cloudflare/worker.js`). It's **off until you connect
+it**, and the hub works the same without it. Set-up steps:
+[docs/CLOUDFLARE-SETUP.md](docs/CLOUDFLARE-SETUP.md).
+
+The Worker address and sync code are saved on each device only (never in a
+backup file or this repo). If both devices change the same thing, the newest
+change wins.
 
 ## Running it on your computer
 
@@ -116,7 +167,7 @@ python3 -m http.server 8000
 # then open http://localhost:8000
 ```
 
-Run the tests with `node --test scripts/check-embeds.test.js`.
+Run the tests with `node --test scripts/*.test.*`.
 
 ## Deploying (one-time setup)
 
