@@ -1,0 +1,47 @@
+# Checks that every app in apps.json can be shown inside the hub.
+# Runs weekly, whenever apps.json changes, and from the Actions tab ("Run workflow").
+# If an app blocks embedding, you'll see a yellow warning in the run, and the hub
+# shows that app with an "Open in new tab" button and the fix.
+
+name: Check apps
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'     # Mondays, 06:17 UTC
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['apps.json', 'scripts/check-embeds.js']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: check-apps
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Run tests
+        run: node --test scripts/check-embeds.test.js
+      - name: Check each app
+        run: node scripts/check-embeds.js
+      - name: Save results
+        run: |
+          # Only save if an app's result changed (ignore the timestamp).
+          if git diff --quiet -I '"checkedAt"' -- embed-status.json; then
+            echo "No change."
+            exit 0
+          fi
+          git add embed-status.json
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -m "Update app embed check"
+          git push
