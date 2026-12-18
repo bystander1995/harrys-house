@@ -180,6 +180,73 @@ function setupAddIdea() {
   });
 }
 
+// ---- Backup & restore for the whole hub ----
+function when(d) {
+  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) + " at " +
+    d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+}
+
+function updateBackupInfo() {
+  const B = window.HHBackup;
+  const last = B.lastBackup();
+  $("#lastBackup").textContent = "On this device: " + B.summary() + ". " +
+    (last ? "Last backup: " + when(last) + "." : "Never backed up on this device.");
+  const nag = $("#backupNag");
+  nag.hidden = !B.needsReminder();
+  if (!nag.hidden) {
+    const days = B.daysSince();
+    $("#backupNagText").textContent = (days === null ? "You haven't backed up the hub on this device yet." :
+      "Your last backup was " + days + " days ago.") + " It only takes a tap.";
+  }
+}
+
+function setupBackup() {
+  const sheet = $("#backupSheet");
+  if (!window.HHBackup || typeof sheet.showModal !== "function") { $("#backupOpen").hidden = true; return; }
+  const status = (msg) => { $("#backupStatus").textContent = msg; };
+  const open = () => { setNavOpen(false); status(""); updateBackupInfo(); sheet.showModal(); };
+
+  $("#backupOpen").addEventListener("click", open);
+  $("#backupNagBtn").addEventListener("click", open);
+  $("#backupClose").addEventListener("click", () => sheet.close());
+  sheet.addEventListener("click", (e) => { if (e.target === sheet) sheet.close(); });
+
+  $("#backupDo").addEventListener("click", () => {
+    window.HHBackup.download();
+    updateBackupInfo();
+    status("Backup downloaded. Check your Downloads folder.");
+  });
+
+  $("#restoreFile").addEventListener("change", async (e) => {
+    const file = e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    let backup;
+    try { backup = window.HHBackup.read(await file.text()); }
+    catch (err) { status("That file isn't a Harry's House backup."); return; }
+    const from = backup.savedAt && !isNaN(new Date(backup.savedAt)) ? " from " + when(new Date(backup.savedAt)) : "";
+    const what = backup.todoOnly ? "your to-do list" : "everything saved in the hub on this device (" + window.HHBackup.summary() + ")";
+    if (!confirm("Restore the backup" + from + "?\n\nThis replaces " + what + ". Anything added since that backup will be lost.")) {
+      status("Nothing changed.");
+      return;
+    }
+    backup.apply();
+    status("Restored. Reloading…");
+    setTimeout(() => location.reload(), 600);
+  });
+
+  // Keep the reminder up to date if things change in an app.
+  window.addEventListener("storage", updateBackupInfo);
+  updateBackupInfo();
+}
+
+// ---- Works with no signal: a small helper (sw.js) keeps a copy of the hub ----
+function setupOffline() {
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    navigator.serviceWorker.register("sw.js").catch(() => { /* still works online */ });
+  }
+}
+
 async function start() {
   const reg = await loadJson("apps.json", { apps: [] });
   APPS = (reg.apps || []).filter((a) => a && /^[a-z0-9-]+$/.test(a.id) && safeUrl(a.url));
@@ -189,6 +256,8 @@ async function start() {
   buildNav();
   buildCards();
   setupAddIdea();
+  setupBackup();
+  setupOffline();
 
   $("#menuBtn").addEventListener("click", () => setNavOpen(!document.body.classList.contains("nav-open")));
   $("#scrim").addEventListener("click", () => setNavOpen(false));

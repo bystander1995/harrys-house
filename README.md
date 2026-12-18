@@ -23,6 +23,8 @@ free on GitHub Pages.
 | --- | --- |
 | `index.html`, `hub.css`, `hub.js` | The hub shell |
 | `apps.json` | **The app list.** Add an app here. |
+| `backup.js` | One **Backup & restore** for everything the hub saves on a device |
+| `sw.js` | Keeps a copy of the hub on the phone so it opens with no signal |
 | `house.css` | Shared colours and styles any app can use (see below) |
 | `apps/vault/` | The Vault app (project ideas, toolkit and hub upgrades), kept inside this repo for now. It used to be called Lists |
 | `apps/vault/ideas.json`, `apps/vault/toolkit.json`, `apps/vault/upgrades.json` | The Vault's data. Edit freely. |
@@ -102,9 +104,11 @@ Add tasks in **To-do**, or tap **+ To-do** on any idea, tool or upgrade in the *
 it over (it remembers where it came from). Tick tasks off, edit them with ✎ and
 reorder them with the arrows.
 
-For now the list is saved **on each device** (in the browser). To copy it to
-another device, open **Backup, restore and tidy up**, tap **Backup**, then
-**Restore from file** on the other device. Syncing across devices comes with the
+For now the list and the Inbox are saved **on each device** (in the browser). To
+back up everything, or copy it to another device, open the menu and tap
+**💾 Backup & restore**, tap **Back up everything**, then **Restore from a backup
+file** on the other device. The home page reminds you if you haven't backed up
+for a week. Syncing across devices comes with the
 Cloudflare task that's already on the list.
 
 ## Running it on your computer

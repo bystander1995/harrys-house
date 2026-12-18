@@ -41,14 +41,14 @@ const LISTS = {
   },
   upgrades: {
     file: "upgrades.json",
-    filters: [["status", "Status"], ["section", "Group"], ["size", "Size"], ["needs", "Needs"]],
+    filters: [["sprint", "Sprint"], ["status", "Status"], ["section", "Group"], ["size", "Size"], ["needs", "Needs"]],
     searchKeys: ["title", "what", "section", "note", "status"],
     sort: null,
     intro: upgradesIntro,
     render: (it) => card(
       it.n ? [h("span", { class: "num", text: "#" + it.n + " " }), it.title] : [it.title],
       null,
-      [it.status, it.size, it.needs, it.section],
+      [it.sprint, it.status, it.size, it.needs, it.section],
       it.what ? h("p", { text: it.what }) : null,
       it.note ? h("p", { class: "note", text: it.note }) : null,
       it.n && it.status !== "Done"
@@ -70,9 +70,10 @@ function upgradesIntro(j) {
     h("details", {},
       h("summary", { text: "Worth knowing before building" }),
       h("ul", {}, (j.worthKnowing || []).map((w) => h("li", {}, h("strong", { text: w.title + " " }), w.text)))),
-    h("details", {},
-      h("summary", { text: "Suggested order" }),
-      h("ol", {}, (j.suggestedOrder || []).map((t) => h("li", { text: t })))));
+    h("details", { open: "" },
+      h("summary", { text: "Sprint plan" }),
+      h("ol", { class: "sprints" }, (j.sprintPlan || []).map((sp) => h("li", {},
+        h("strong", { text: sp.name }), h("br"), sp.items, h("br"), h("span", { class: "why", text: sp.why }))))));
 }
 
 const $ = (s) => document.querySelector(s);

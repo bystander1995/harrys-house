@@ -30,6 +30,7 @@
     <ul class="nav-list" id="navList">
       <li><a href="#/" data-id="home"><span class="ico" aria-hidden="true">🏠</span>Home</a></li>
     </ul>
+    <button class="side-btn" id="backupOpen" type="button" aria-haspopup="dialog"><span class="ico" aria-hidden="true">💾</span>Backup &amp; restore</button>
     <p class="sidebar-foot">Add an app: one entry in <code>apps.json</code>.</p>
   </nav>
   <div class="scrim" id="scrim" hidden></div>
@@ -40,6 +41,10 @@
       <div class="home-head">
         <h1>Welcome home, Harry</h1>
         <p>Everything I'm building, in one place.</p>
+      </div>
+      <div class="backup-nag hh-card" id="backupNag" hidden>
+        <p id="backupNagText"></p>
+        <button class="hh-btn" type="button" id="backupNagBtn">Back up now</button>
       </div>
       <div class="cards" id="cards"></div>
     </section>
@@ -77,9 +82,24 @@
     </form>
   </dialog>
 
+  <dialog class="idea-sheet hh-card" id="backupSheet" aria-labelledby="backupTitle">
+    <h2 id="backupTitle">Backup &amp; restore</h2>
+    <p class="sheet-hint">Everything in the hub (to-dos, Inbox and settings) is saved on this device only.
+      A backup is one small file. Keep it somewhere safe, like Google Drive, or use it to copy everything to another device.</p>
+    <p class="sheet-hint" id="lastBackup"></p>
+    <div class="sheet-btns stack">
+      <button class="hh-btn" type="button" id="backupDo">Back up everything (download)</button>
+      <label class="hh-btn ghost" for="restoreFile">Restore from a backup file</label>
+      <input id="restoreFile" type="file" accept="application/json,.json" hidden>
+      <button class="hh-btn ghost" type="button" id="backupClose">Close</button>
+    </div>
+    <p class="sheet-hint" id="backupStatus" role="status" aria-live="polite"></p>
+  </dialog>
+
   <p class="toast" id="toast" role="status" aria-live="polite"></p>
 
   <script src="apps/inbox/store.js"></script>
+  <script src="backup.js"></script>
   <script src="hub.js"></script>
 </body>
 </html>
