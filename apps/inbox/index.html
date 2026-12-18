@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Inbox · Harry's House</title>
+  <link rel="stylesheet" href="../../house.css">
+  <link rel="stylesheet" href="inbox.css">
+</head>
+<body>
+  <div class="wrap">
+    <form class="add hh-card" id="addForm">
+      <label for="newText" class="sr">New idea</label>
+      <textarea class="hh-input" id="newText" rows="2" maxlength="2000" placeholder="Jot an idea…"></textarea>
+      <button class="hh-btn" type="submit">Add</button>
+    </form>
+
+    <p class="hint">Every new idea lands here, unsorted. Use the blue <b>Add idea</b> button on any screen.
+      Saved on this device for now.</p>
+
+    <ul class="items" id="items"></ul>
+  </div>
+  <script src="store.js"></script>
+  <script src="inbox.js"></script>
+</body>
+</html>

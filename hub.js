@@ -102,8 +102,12 @@ function setNavOpen(open) {
   $("#menuBtn").setAttribute("aria-label", open ? "Close menu" : "Open menu");
 }
 
+function currentId() {
+  return (location.hash.replace(/^#\/?/, "").split(/[/?]/)[0] || "home").toLowerCase();
+}
+
 function route() {
-  const id = (location.hash.replace(/^#\/?/, "").split(/[/?]/)[0] || "home").toLowerCase();
+  const id = currentId();
   setNavOpen(false);
   document.querySelectorAll("#navList a").forEach((a) => {
     if (a.dataset.id === id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
@@ -134,6 +138,41 @@ function route() {
   }
 }
 
+// ---- Big "Add idea" button: saves straight to the Inbox from any screen ----
+let toastTimer;
+function toast(msg) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 3000);
+}
+
+function setupAddIdea() {
+  const sheet = $("#ideaSheet");
+  const text = $("#ideaText");
+  if (!window.HHInbox || typeof sheet.showModal !== "function") { $("#addIdeaBtn").hidden = true; return; }
+
+  $("#addIdeaBtn").addEventListener("click", () => {
+    setNavOpen(false);
+    sheet.showModal();
+    text.focus();
+  });
+  $("#ideaCancel").addEventListener("click", () => sheet.close());
+  // Tap outside the sheet to close it (the text you typed is kept for next time).
+  sheet.addEventListener("click", (e) => { if (e.target === sheet) sheet.close(); });
+
+  $("#ideaForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const app = APPS.find((a) => a.id === currentId());
+    const item = window.HHInbox.add(text.value, app ? app.name : "Home");
+    if (!item) { text.focus(); return; }
+    text.value = "";
+    sheet.close();
+    toast("Saved to Inbox");
+  });
+}
+
 async function start() {
   const reg = await loadJson("apps.json", { apps: [] });
   APPS = (reg.apps || []).filter((a) => a && /^[a-z0-9-]+$/.test(a.id) && safeUrl(a.url));
@@ -142,6 +181,7 @@ async function start() {
 
   buildNav();
   buildCards();
+  setupAddIdea();
 
   $("#menuBtn").addEventListener("click", () => setNavOpen(!document.body.classList.contains("nav-open")));
   $("#scrim").addEventListener("click", () => setNavOpen(false));

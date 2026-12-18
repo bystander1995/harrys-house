@@ -99,3 +99,45 @@ body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .sidebar, .app-card { transition: none; }
 }
+
+/* Big "Add idea" button (bottom right, where a thumb reaches) */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.add-idea {
+  position: fixed; z-index: 22;
+  right: calc(16px + env(safe-area-inset-right, 0px));
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 60px; padding: 0 22px 0 18px;
+  border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--hh-blue); color: #fff; font-weight: 700; font-size: 1.05rem;
+  box-shadow: 0 4px 14px rgba(11, 31, 58, 0.25);
+}
+.add-idea:hover { background: var(--hh-blue-dark); }
+.add-idea .plus { font-size: 1.7rem; line-height: 1; font-weight: 400; }
+body.nav-open .add-idea { display: none; }
+
+.idea-sheet { width: min(520px, calc(100vw - 24px)); padding: 20px; color: var(--hh-ink); }
+.idea-sheet::backdrop { background: rgba(11, 31, 58, 0.4); }
+.idea-sheet h2 { margin: 0 0 12px; font-size: 1.2rem; }
+.idea-sheet textarea { resize: vertical; font: inherit; font-size: 1rem; }
+.sheet-hint { margin: 8px 0 14px; font-size: 0.82rem; color: var(--hh-muted); }
+.sheet-btns { display: flex; gap: 10px; justify-content: flex-end; }
+.sheet-btns .hh-btn { min-height: 48px; padding: 8px 18px; }
+
+.toast {
+  position: fixed; z-index: 40; left: 50%; transform: translateX(-50%);
+  bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+  margin: 0; padding: 10px 16px; border-radius: 999px;
+  background: var(--hh-ink); color: #fff; font-weight: 600; box-shadow: var(--hh-shadow);
+  opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+}
+.toast.show { opacity: 1; }
+
+@media (max-width: 800px) {
+  /* On phones the sheet sits at the bottom, by your thumb */
+  .idea-sheet { margin: auto auto 0; width: 100%; max-width: 100%; border-radius: var(--hh-radius) var(--hh-radius) 0 0;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast { transition: none; }
+}

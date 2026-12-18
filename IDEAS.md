@@ -30,8 +30,8 @@ This is a menu of ideas, not a spec. Build one item at a time.
 The smallest version of "speak it and forget it". It can save on the phone, the
 same way the to-do list does now, and sync later.
 
-- [ ] **1. Inbox.** One place where every new idea lands, unsorted. (S)
-- [ ] **2. Big "Add idea" button** on every hub screen, within thumb reach. (S)
+- [x] **1. Inbox.** One place where every new idea lands, unsorted. (S)
+- [x] **2. Big "Add idea" button** on every hub screen, within thumb reach. (S)
 - [ ] **3. Speak instead of type.** Tap, talk, and it becomes text. (M)
 - [ ] **4. Stops and saves by itself** when I go quiet. No save button. (S)
 - [ ] **5. Clear "Saved" message** with Undo, plus a short vibration. (S)
