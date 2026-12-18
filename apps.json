@@ -1,0 +1,20 @@
+{
+  "apps": [
+    {
+      "id": "news",
+      "name": "News tracker",
+      "icon": "📰",
+      "url": "https://bystander1995.github.io/ai-news-bot/",
+      "description": "AI news, refreshed every few hours, with plain-English explanations.",
+      "repo": "https://github.com/bystander1995/ai-news-bot"
+    },
+    {
+      "id": "lists",
+      "name": "Lists",
+      "icon": "🗂️",
+      "url": "apps/lists/",
+      "description": "My project ideas and the toolkit of tools to build them with. Search and filter.",
+      "repo": "https://github.com/bystander1995/harrys-house/tree/main/apps/lists"
+    }
+  ]
+}

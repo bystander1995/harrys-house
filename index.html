@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Harry's House</title>
+  <meta name="theme-color" content="#0057B8">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="house.css">
+  <link rel="stylesheet" href="hub.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <!-- Top bar: only shown on phones -->
+  <header class="topbar">
+    <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">
+      <span></span><span></span><span></span>
+    </button>
+    <a class="brand" href="#/">Harry's <b>House</b></a>
+    <span class="topbar-title" id="topTitle"></span>
+    <a class="top-open" id="openNewTop" href="#" target="_blank" rel="noopener" aria-label="Open this app in a new tab" hidden>↗</a>
+  </header>
+
+  <!-- Sidebar: always visible on big screens, slides in on phones -->
+  <nav class="sidebar" id="sidebar" aria-label="Apps">
+    <div class="hh-stripes"></div>
+    <a class="brand big" href="#/">Harry's <b>House</b></a>
+    <ul class="nav-list" id="navList">
+      <li><a href="#/" data-id="home"><span class="ico" aria-hidden="true">🏠</span>Home</a></li>
+    </ul>
+    <p class="sidebar-foot">Add an app: one entry in <code>apps.json</code>.</p>
+  </nav>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <main id="main" class="main">
+    <!-- Home dashboard -->
+    <section class="home" id="home" hidden>
+      <div class="home-head">
+        <h1>Welcome home, Harry</h1>
+        <p>Everything I'm building, in one place.</p>
+      </div>
+      <div class="cards" id="cards"></div>
+    </section>
+
+    <!-- App frames live here; each app keeps its place when you switch away -->
+    <section class="frames" id="frames" hidden>
+      <div class="frame-bar">
+        <span class="frame-title" id="frameTitle"></span>
+        <a class="hh-btn ghost small" id="openNew" href="#" target="_blank" rel="noopener">Open in new tab ↗</a>
+      </div>
+      <div class="frame-stack" id="frameStack"></div>
+    </section>
+
+    <section class="notfound" id="notfound" hidden>
+      <h1>Nothing here</h1>
+      <p>That app isn't in the house. <a href="#/">Go home</a>.</p>
+    </section>
+  </main>
+
+  <script src="hub.js"></script>
+</body>
+</html>
