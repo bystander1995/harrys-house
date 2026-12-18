@@ -9,6 +9,14 @@
       "repo": "https://github.com/bystander1995/ai-news-bot"
     },
     {
+      "id": "todo",
+      "name": "To-do",
+      "icon": "✅",
+      "url": "apps/todo/",
+      "description": "My to-do list. Send ideas and tools here from Lists with one tap.",
+      "repo": "https://github.com/bystander1995/harrys-house/tree/main/apps/todo"
+    },
+    {
       "id": "lists",
       "name": "Lists",
       "icon": "🗂️",

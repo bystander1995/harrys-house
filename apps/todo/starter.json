@@ -1,0 +1,10 @@
+{
+  "note": "Tasks added to the to-do list the first time it opens on a device. Each needs a unique key.",
+  "items": [
+    {
+      "key": "cloudflare",
+      "label": "Hub",
+      "text": "Set up Cloudflare Pages + Access: make the hub private behind an email login (and sync this to-do list across devices)"
+    }
+  ]
+}

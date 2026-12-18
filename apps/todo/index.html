@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>To-do · Harry's House</title>
+  <link rel="stylesheet" href="../../house.css">
+  <link rel="stylesheet" href="todo.css">
+</head>
+<body>
+  <div class="wrap">
+    <form class="add hh-card" id="addForm">
+      <label for="newText" class="sr">New task</label>
+      <input class="hh-input" id="newText" type="text" maxlength="300" placeholder="Add a task…" autocomplete="off">
+      <button class="hh-btn" type="submit">Add</button>
+    </form>
+
+    <div class="bar">
+      <div class="seg" role="group" aria-label="Show">
+        <button type="button" data-show="open" aria-pressed="true">To do <span id="nOpen"></span></button>
+        <button type="button" data-show="done" aria-pressed="false">Done <span id="nDone"></span></button>
+        <button type="button" data-show="all" aria-pressed="false">All</button>
+      </div>
+      <p class="hint">Tip: add ideas and tools straight from <b>Lists</b> with “+ To-do”.</p>
+    </div>
+
+    <ul class="tasks" id="tasks"></ul>
+
+    <details class="more">
+      <summary>Backup, restore and tidy up</summary>
+      <p>Your list is saved on this device. To copy it to another device, tap Backup here, then Restore on the other one.</p>
+      <div class="row">
+        <button class="hh-btn ghost" type="button" id="backupBtn">Backup (download)</button>
+        <label class="hh-btn ghost" for="restoreFile">Restore from file</label>
+        <input id="restoreFile" type="file" accept="application/json,.json" hidden>
+        <button class="hh-btn ghost" type="button" id="clearDoneBtn">Clear done tasks</button>
+      </div>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </details>
+  </div>
+  <script src="store.js"></script>
+  <script src="todo.js"></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+.wrap { max-width: 720px; margin: 0 auto; padding: 16px 16px 48px; display: grid; gap: 14px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+.add { display: flex; gap: 8px; padding: 10px; }
+.add .hh-input { flex: 1; }
+
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.seg { display: inline-flex; background: var(--hh-surface); border: 1px solid var(--hh-line); border-radius: 999px; padding: 3px; }
+.seg button { border: 0; background: transparent; border-radius: 999px; padding: 6px 14px; min-height: 36px; font-weight: 600; color: var(--hh-muted); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--hh-blue); color: #fff; }
+.hint { margin: 0; font-size: 0.82rem; color: var(--hh-muted); }
+
+.tasks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.task {
+  display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: start;
+  padding: 12px 12px 12px 14px;
+}
+.task input[type="checkbox"] { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--hh-blue); cursor: pointer; }
+.task .body { min-width: 0; display: grid; gap: 4px; }
+.task .text { overflow-wrap: anywhere; }
+.task.done .text { text-decoration: line-through; color: var(--hh-muted); }
+.task .from { font-size: 0.75rem; color: var(--hh-muted); }
+.task .from a { color: var(--hh-blue); }
+.task .edit-input { width: 100%; }
+.tools { display: flex; gap: 2px; }
+.icon-btn {
+  width: 34px; height: 34px; border: 0; border-radius: var(--hh-radius-sm); background: transparent;
+  color: var(--hh-muted); cursor: pointer; font-size: 0.95rem;
+}
+.icon-btn:hover { background: var(--hh-blue-tint); color: var(--hh-blue-dark); }
+.icon-btn:disabled { opacity: 0.3; cursor: default; background: transparent; }
+
+.empty { text-align: center; color: var(--hh-muted); padding: 32px 16px; border: 1px dashed var(--hh-line); border-radius: var(--hh-radius); }
+
+.more { font-size: 0.9rem; color: var(--hh-muted); }
+.more summary { cursor: pointer; color: var(--hh-blue); font-weight: 600; }
+.more .row { display: flex; flex-wrap: wrap; gap: 8px; }
+.status { min-height: 1.2em; }
+
+@media (max-width: 480px) {
+  .tools .move { display: none; }   /* keep phone rows tidy */
+}
